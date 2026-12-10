@@ -6,10 +6,13 @@
   "packageManager": "bun@1.3.10",
   "scripts": {
     "dev": "node ./node_modules/vite/bin/vite.js",
+    "build:yuri-playable": "node packages/yuri-simulation/tools/prepare-playable.mjs",
     "dev:bun": "bun --bun vite",
     "build": "bun --bun vite build",
     "test": "bun test",
     "test:sim": "bun test src/test/sim",
+    "test:yuri": "node packages/yuri-simulation/tools/verify-stock.mjs",
+    "typecheck:yuri": "tsc -p packages/yuri-simulation/tsconfig.json",
     "test:rendering": "node src/test/rendering/run.mjs",
     "typecheck:entry": "bun --bun tsc -p tsconfig.build.json",
     "sim:inventory": "node scripts/sim-layer-inventory.mjs",
@@ -82,6 +85,12 @@
     "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-react": "6.0.1",
     "typescript": "5.9.3",
-    "vite": "8.0.1"
-  }
+    "vite": "8.0.1",
+    "@types/node": "^24.10.1",
+    "esbuild": "^0.27.0"
+  },
+  "workspaces": [
+    "packages/yuri-simulation",
+    "packages/yuri-simulation/companions/*"
+  ]
 }

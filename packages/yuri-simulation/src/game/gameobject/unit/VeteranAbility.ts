@@ -1,0 +1,17 @@
+export enum VeteranAbility {
+  FASTER = 0,
+  STRONGER,
+  FIREPOWER,
+  SCATTER,
+  ROF,
+  SIGHT,
+  SELF_HEAL,
+  CLOAK,
+  EXPLODES,
+  RADAR_INVISIBLE,
+  SENSORS,
+  FEARLESS,
+  C4,
+  GUARD_AREA,
+  CRUSHER,
+}

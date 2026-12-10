@@ -1,0 +1,338 @@
+#ra2web-root .ra2web-portrait-menu-content {
+  box-sizing: border-box;
+  border: 1px solid #6d7373;
+  background: linear-gradient(135deg, rgba(31, 36, 36, .97), rgba(9, 12, 12, .97));
+  box-shadow: inset 0 0 0 2px #161a1a, 0 3px 12px #0008;
+  font: 15px/1.4 Arial, "Microsoft YaHei", sans-serif;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  scrollbar-color: #a8976d #151919;
+  -webkit-overflow-scrolling: touch;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .opts.general-opts,
+#ra2web-root .ra2web-portrait-menu-content .opts.sound-opts,
+#ra2web-root .ra2web-portrait-menu-content .opts.key-opts,
+#ra2web-root .ra2web-portrait-menu-content .diplo-form,
+#ra2web-root .ra2web-portrait-menu-content .con-info-form,
+#ra2web-root .ra2web-portrait-menu-content .campaign-briefing-form {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  overflow: visible;
+  justify-content: flex-start;
+  top: auto;
+  transform: none;
+}
+
+#ra2web-root .ra2web-portrait-menu-content fieldset {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 10px;
+  border-color: #756f57;
+}
+
+#ra2web-root .ra2web-portrait-menu-content legend {
+  padding: 0 6px;
+  color: #e6d7a4;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .opts .item,
+#ra2web-root .ra2web-portrait-menu-content .opts .item > label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .opts .item {
+  margin: 12px 0;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .opts .item > label {
+  width: 100%;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .opts .item span.label {
+  flex: 1 1 100px;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  text-align: left;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .opts .item > div,
+#ra2web-root .ra2web-portrait-menu-content .opts .item > label > div {
+  flex: 1 1 140px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .opts .slider-item {
+  margin: 12px 0;
+  text-align: left;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .opts .slider-item span.label {
+  display: block;
+  width: auto;
+  margin: 0 0 6px;
+  text-align: left;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .slider-item > div {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .opts input[type="range"] {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  touch-action: pan-x;
+}
+
+#ra2web-root .ra2web-portrait-menu-content input[type="range"] + input[type="text"] {
+  flex: 0 0 62px;
+  width: 62px;
+  height: 44px;
+  font-size: 14px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content input[type="checkbox"] {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  background-size: 22px 22px;
+  background-position: center;
+  background-repeat: no-repeat;
+  touch-action: manipulation;
+}
+
+#ra2web-root .ra2web-portrait-menu-content input[type="text"],
+#ra2web-root .ra2web-portrait-menu-content select,
+#ra2web-root .ra2web-portrait-menu-content button {
+  box-sizing: border-box;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  height: auto;
+  font-size: 16px;
+  touch-action: manipulation;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .select {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 44px;
+  border-color: #82765a;
+  font-size: 15px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .select::before {
+  top: 10px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .select .select-value,
+#ra2web-root .ra2web-portrait-menu-content .select .select-layer .option {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  height: auto;
+  padding: 8px 22px 8px 8px;
+  touch-action: manipulation;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .select .select-value > div,
+#ra2web-root .ra2web-portrait-menu-content .select .select-layer .option > div {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .select .select-layer {
+  position: static;
+  max-height: 220px;
+  overflow-y: auto;
+  outline-color: #82765a;
+  background: #141818;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .select .select-layer .option.selected,
+#ra2web-root .ra2web-portrait-menu-content .list .list-item.selected {
+  background: #574e34;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .list {
+  border-color: #82765a;
+  overscroll-behavior: contain;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .list .list-item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .opts.sound-opts .music-jukebox .jukebox-content {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .opts.sound-opts .music-jukebox .jukebox-content .controls,
+#ra2web-root .ra2web-portrait-menu-content .opts.sound-opts .music-jukebox .jukebox-content .playlist {
+  width: 100%;
+  margin: 0;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .opts.sound-opts .music-jukebox .jukebox-content .controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .opts.sound-opts .music-jukebox .jukebox-content .controls > div {
+  margin: 0;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .music-jukebox label,
+#ra2web-root .ra2web-portrait-menu-content .diplo-form-footer label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 6px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .opts.sound-opts .music-jukebox .jukebox-footer {
+  margin-left: 0;
+  gap: 12px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .key-opts .key-opts-list,
+#ra2web-root .ra2web-portrait-menu-content .key-opts .key-opts-cur-assign,
+#ra2web-root .ra2web-portrait-menu-content .key-opts .key-opts-ch-assign {
+  height: auto;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .key-opts .key-opts-left,
+#ra2web-root .ra2web-portrait-menu-content .key-opts .key-opts-right {
+  width: 100%;
+  margin: 0;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .key-opts .key-list {
+  max-height: 220px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .key-opts .key-opts-list .key-opts-right .key-opts-desc-container {
+  height: auto;
+  min-height: 70px;
+  margin: 0;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .key-opts .key-opts-ch-assign .key-opts-right {
+  display: flex;
+  gap: 8px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .key-opts .key-opts-ch-assign-warn {
+  margin: 16px 0 0;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .diplo-form .players {
+  min-height: 0;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .diplo-form table,
+#ra2web-root .ra2web-portrait-menu-content .con-info-form table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .diplo-form th,
+#ra2web-root .ra2web-portrait-menu-content .diplo-form td {
+  width: 44px;
+  padding: 4px 0;
+  text-align: center;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .diplo-form .player-country {
+  width: 36px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .diplo-form .player-ping {
+  width: 20px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .diplo-form .player-name {
+  width: auto;
+  text-align: left;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .diplo-form .player-kills {
+  width: 36px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .game-settings,
+#ra2web-root .ra2web-portrait-menu-content .con-info-form td {
+  overflow-wrap: anywhere;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .con-info-form th,
+#ra2web-root .ra2web-portrait-menu-content .con-info-form td {
+  width: 36px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .con-info-form .player-name {
+  width: auto;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .con-info-form .player-ping {
+  width: 60px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .con-info-form .player-time {
+  width: 44px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .chat-wrapper .new-message-wrapper {
+  padding-right: 52px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .chat-wrapper .new-message input {
+  width: 0;
+  min-width: 0;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .chat-wrapper .send-message-button {
+  width: 44px;
+  height: 44px;
+}
+
+#ra2web-root .ra2web-portrait-menu-content .campaign-briefing-content {
+  max-height: none;
+  overflow: visible;
+}

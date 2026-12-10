@@ -1,0 +1,55 @@
+#ra2web-root .ra2web-landscape-battle-hud {
+  --landscape-accent: #7ac9ff;
+  --landscape-frame: url('../../../../../../resources/mobile-hud/portrait-radar-allied.png');
+  position: absolute;
+  z-index: 65;
+  color: #f3f6f8;
+  font: 13px/1.3 Arial, 'Microsoft YaHei', sans-serif;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#ra2web-root .ra2web-landscape-battle-hud[data-side='soviet'] {
+  --landscape-accent: #f1c36f;
+  --landscape-frame: url('../../../../../../resources/mobile-hud/portrait-radar-soviet.png');
+}
+#ra2web-root .ra2web-landscape-battle-hud *,
+#ra2web-root .ra2web-landscape-battle-hud *::before,
+#ra2web-root .ra2web-landscape-battle-hud *::after { box-sizing: border-box; }
+#ra2web-root .ra2web-landscape-battle-hud [hidden] { display: none !important; }
+#ra2web-root .landscape-hud-bar { position: absolute; display: flex; align-items: center; gap: 2px; background: #080a0e; pointer-events: auto; }
+#ra2web-root .landscape-hud-shortcuts { display: flex; flex: 1; min-width: 0; min-height: 0; height: 100%; align-items: center; gap: 2px; overflow-x: auto; overflow-y: hidden; touch-action: pan-x; overscroll-behavior: contain; scrollbar-width: none; }
+#ra2web-root .landscape-hud-button { appearance: none; -webkit-appearance: none; flex-shrink: 0; min-width: 44px; min-height: 44px; margin: 0; padding: 4px; border: 1px solid #526170; border-radius: 3px; background: #14202beb; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; pointer-events: auto; }
+#ra2web-root .landscape-hud-button:active { border-color: var(--landscape-accent); background: #304453; }
+#ra2web-root .landscape-hud-button:focus-visible { outline: 2px solid var(--landscape-accent); outline-offset: -2px; }
+#ra2web-root .landscape-hud-button:disabled { color: #78848e; cursor: default; }
+#ra2web-root .landscape-hud-shortcut { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; font-size: 22px; touch-action: pan-x; }
+#ra2web-root .landscape-hud-command-image { display: block; max-width: 100%; max-height: 100%; image-rendering: pixelated; pointer-events: none; }
+#ra2web-root .landscape-hud-settings { width: 44px; height: 44px; padding: 0; font-size: 24px; }
+#ra2web-root .landscape-hud-production-toggle { position: absolute; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; padding: 2px; border: 0; border-radius: 0; background: #0008; }
+#ra2web-root .landscape-hud-production-toggle-image { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+#ra2web-root .ra2web-landscape-battle-hud[data-orientation='vertical'] .landscape-hud-bar { flex-direction: column; }
+#ra2web-root .ra2web-landscape-battle-hud[data-orientation='vertical'] .landscape-hud-shortcuts { width: 100%; height: auto; flex-direction: column; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; }
+#ra2web-root .ra2web-landscape-battle-hud[data-orientation='vertical'] .landscape-hud-shortcut { touch-action: pan-y; }
+#ra2web-root .landscape-hud-editor-overlay { position: absolute; display: flex; align-items: center; justify-content: center; padding: 8px; background: #03080db8; pointer-events: auto; }
+#ra2web-root .landscape-hud-editor { display: flex; flex-direction: column; width: min(460px, 100%); max-height: 100%; border: 8px solid transparent; border-image: var(--landscape-frame) 64 / 8px stretch; background: #0c151eee; background-clip: padding-box; box-shadow: 0 4px 20px #000b; }
+#ra2web-root .landscape-hud-editor-heading { display: flex; align-items: center; justify-content: space-between; flex: 0 0 48px; padding: 0 4px; gap: 8px; }
+#ra2web-root .landscape-hud-editor-title { color: var(--landscape-accent); font-size: 16px; }
+#ra2web-root .landscape-hud-editor-scroll { min-height: 0; padding: 0 4px 8px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; }
+#ra2web-root .landscape-hud-editor-list { display: flex; flex-direction: column; gap: 6px; }
+#ra2web-root .landscape-hud-section-title { margin: 10px 0 2px; color: var(--landscape-accent); font-size: 15px; }
+#ra2web-root .landscape-hud-editor-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid #354754; }
+#ra2web-root .landscape-hud-editor-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#ra2web-root .landscape-hud-editor-actions { display: flex; flex: 0 0 auto; gap: 4px; }
+#ra2web-root .landscape-hud-editor-scroll .landscape-hud-button { touch-action: pan-y; }
+
+#ra2web-root .landscape-hud-adjustment-entry { width: 100%; margin: 6px 0; border-color: var(--landscape-accent); }
+#ra2web-root .landscape-hud-adjustment { position: absolute; display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--landscape-accent); border-radius: 4px; background: #0c151ef0; box-shadow: 0 3px 12px #0009; pointer-events: auto; }
+#ra2web-root .landscape-hud-adjustment-title { color: var(--landscape-accent); font-size: 13px; }
+#ra2web-root .landscape-hud-adjustment-sizing { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+#ra2web-root .landscape-hud-adjustment-size { flex: 1; min-width: 0; margin: 0; touch-action: none; }
+#ra2web-root .landscape-hud-adjustment-size-value { flex: 0 0 42px; text-align: right; font-variant-numeric: tabular-nums; }
+#ra2web-root .landscape-hud-adjustment-actions { display: flex; justify-content: flex-end; gap: 6px; }
+#ra2web-root .landscape-hud-adjustment-actions .landscape-hud-button { min-width: 62px; }
+#ra2web-root .landscape-hud-adjustment-hint { color: #b8c6d1; font-size: 11px; }

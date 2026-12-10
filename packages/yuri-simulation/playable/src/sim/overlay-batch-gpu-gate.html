@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>普通矿石 batch GPU direct 验证</title>
+<style>body{font:14px system-ui;background:#101923;color:#d8e2ee;margin:24px}button{padding:10px}canvas{border:1px solid #668099;width:48%;height:auto}pre{white-space:pre-wrap;max-height:450px;overflow:auto}.canvases{display:flex;gap:12px}#status[data-kind=error]{color:#ffb0a0}</style></head>
+<body><h1>普通矿石原 batch：浏览器直接验证</h1><p>实际资源与原 ObjectFactory/World/Manager/Layer，源对象对只读 facade；这是派生模型，不运行 Game 或 WASM，不替代自然录像验收。</p>
+<button id="run">执行真实 GPU direct 门禁</button><p id="status">等待显式执行。</p>
+<div class="canvases"><canvas id="source" width="800" height="360" aria-label="原 source World"></canvas><canvas id="facade" width="800" height="360" aria-label="只读 facade World"></canvas></div>
+<details open><summary>结果</summary><pre id="result"></pre></details><div id="fault-canvases" hidden></div>
+<script src="/three.js"></script><script src="/spe.js"></script><script src="/octree.js"></script><script type="module" src="/gate.js"></script></body></html>

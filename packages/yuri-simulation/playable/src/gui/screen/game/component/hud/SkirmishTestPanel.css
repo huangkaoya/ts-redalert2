@@ -1,0 +1,81 @@
+.ra2web-skirmish-test-panel {
+  position: fixed;
+  z-index: 58;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  width: max-content;
+  max-width: min(420px, calc(100vw - 20px));
+  color: #f3f6f8;
+  font: 600 13px/1.25 'Fira Sans Condensed', Arial, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ra2web-skirmish-test-panel [hidden],
+.ra2web-skirmish-test-panel[hidden] {
+  display: none;
+}
+
+.ra2web-skirmish-test-panel button {
+  color: inherit;
+  font: inherit;
+  background: #12222e;
+  border: 1px solid #506d80;
+  border-left: 4px solid var(--test-house-color, #506d80);
+  border-radius: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 5px 9px;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.ra2web-skirmish-test-panel button[data-testid='skirmish-test-toggle'] {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ra2web-skirmish-test-panel button[aria-pressed='true'],
+.ra2web-skirmish-test-panel button[aria-expanded='true'] {
+  background: #254259;
+}
+
+.ra2web-skirmish-test-panel button:disabled {
+  cursor: default;
+  opacity: .55;
+}
+
+.ra2web-skirmish-test-panel button:focus-visible {
+  outline: 2px solid #dcecf7;
+  outline-offset: -2px;
+}
+
+.ra2web-skirmish-test-panel .skirmish-test-controls {
+  background: #091520;
+  margin-top: 4px;
+  padding: 5px;
+  border: 1px solid #506d80;
+  border-radius: 4px;
+  box-shadow: 0 3px 10px #000a;
+}
+
+.ra2web-skirmish-test-panel .skirmish-test-house-buttons,
+.ra2web-skirmish-test-panel .skirmish-test-commands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.ra2web-skirmish-test-panel .skirmish-test-house-buttons {
+  margin-bottom: 5px;
+}
+
+@media (orientation: portrait) {
+  .ra2web-skirmish-test-panel {
+    top: max(64px, calc(env(safe-area-inset-top) + 56px));
+    max-width: min(238px, max(116px, calc(100vw - 174px)));
+  }
+}

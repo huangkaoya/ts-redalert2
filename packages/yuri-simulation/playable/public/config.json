@@ -1,0 +1,18 @@
+{
+  "serversUrl": "./servers.json",
+  "autoLoadGameRes": true,
+  "gameresBaseUrl": ["/yuri-assets/v2/"],
+  "mapsBaseUrl": "/yuri-assets/map/",
+  "mainMenuVideoEnabled": false,
+  "gpuBenchmarksBaseUrl": "./gpu-benchmarks/",
+  "p2pCdnEnabled": false,
+  "quickMatchEnabled": false,
+  "unrankedQueueEnabled": false,
+  "botsEnabled": true,
+  "stallReconnectEnabled": false,
+  "defaultLanguage": "zh-CN",
+  "viewport": {
+    "width": 1024,
+    "height": 768
+  }
+}

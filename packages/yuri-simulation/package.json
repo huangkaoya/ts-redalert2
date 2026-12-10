@@ -1,0 +1,36 @@
+{
+  "name": "@ra2web/yuri-simulation",
+  "version": "0.88.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/game/GameFactory.ts",
+    "./api": "./src/game/api/index.ts",
+    "./headless": "./src/headless/HeadlessEngineGameRunner.ts",
+    "./browser": {
+      "types": "./src/browser/contracts.d.ts",
+      "default": "./src/browser/index.ts"
+    }
+  },
+  "dependencies": {
+    "7z-wasm": "1.2.0",
+    "@ffmpeg/core": "0.12.10",
+    "@ffmpeg/ffmpeg": "0.12.15",
+    "@puzzl/core": "1.0.0-beta.1",
+    "@ra2web/game-api": "0.87.3",
+    "@ra2web/wavefile": "1.0.2",
+    "@sentry/browser": "7.120.4",
+    "detect-gpu": "5.0.42",
+    "file-system-access": "1.0.4",
+    "fontfaceobserver": "2.3.0",
+    "js-logger": "1.6.1",
+    "mersenne-twister": "1.1.0",
+    "pcx-js": "1.1.1",
+    "threads": "1.7.0",
+    "three": "0.94.0",
+    "undici": "6.27.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.93.31"
+  }
+}

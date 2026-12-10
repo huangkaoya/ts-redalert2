@@ -2,12 +2,13 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import fs from 'fs';
+import { yuriPlayableVite } from './tools/yuriPlayableVite';
 const devPort = 4000;
 const manualHttpsConfig = fs.existsSync('./certs/server.key') && fs.existsSync('./certs/server.crt')
     ? { key: fs.readFileSync('./certs/server.key'), cert: fs.readFileSync('./certs/server.crt') }
     : undefined;
 export default defineConfig({
-    plugins: [react(), ...(manualHttpsConfig ? [] : [basicSsl()])],
+    plugins: [react(), yuriPlayableVite(), ...(manualHttpsConfig ? [] : [basicSsl()])],
     server: {
         host: '0.0.0.0',
         port: devPort,

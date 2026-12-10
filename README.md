@@ -48,6 +48,8 @@ This project is written in TypeScript. Its goal is to fully match and surpass th
 
 ## 快速开始
 
+本地尤里支持直接进入遭遇战，也提供独立的模拟调试页。资源准备、浏览器入口和命令行回归详见[尤里模拟层](./packages/yuri-simulation/README.md)。
+
 ### 环境要求
 
 - `Bun 1.3+`

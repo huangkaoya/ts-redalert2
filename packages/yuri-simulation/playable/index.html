@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=0.46875" />
+    <meta name="theme-color" content="#000000" />
+    <title>尤里的复仇</title>
+    <script id="startup-load-check-bootstrap">/* __RA2WEB_STARTUP_RUNTIME__ */</script>
+    <link rel="icon" href="./favicon.ico" />
+    <link rel="apple-touch-icon" href="./res/pwa/icon-192.png" />
+    <link href="./res/fonts/fonts.css" rel="stylesheet" />
+    <link rel="stylesheet" href="./style.css" type="text/css" />
+    <style>
+      #ra2web-root {
+        position: relative;
+      }
+      #startup-load-check-host {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        min-width: 800px;
+        min-height: 600px;
+        background: rgba(0, 0, 0, 0.18);
+        color: yellow;
+        font: 500 13px 'Fira Sans Condensed', Arial, sans-serif;
+      }
+      #startup-load-check-host .startup-load-check.message-box {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 640px;
+        min-height: 300px;
+        box-sizing: border-box;
+        transform: translate(-50%, -50%);
+        background: rgba(0, 0, 0, 0.82);
+        border: 2px #8d8d8d outset;
+        text-align: left;
+      }
+      #startup-load-check-host .message-box-content {
+        padding: 42px 48px 70px;
+      }
+      #startup-load-check-host .startup-load-check-heading {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      #startup-load-check-host .startup-load-check-spinner {
+        width: 42px;
+        height: 42px;
+        flex: 0 0 auto;
+        box-sizing: border-box;
+        border: 3px solid rgba(255, 255, 0, 0.2);
+        border-top-color: yellow;
+        border-radius: 50%;
+        animation: startup-load-check-spin 1.2s linear infinite;
+      }
+      #startup-load-check-host [data-state='slow'] .startup-load-check-spinner {
+        border-top-color: orange;
+      }
+      #startup-load-check-host [data-state='error'] .startup-load-check-spinner {
+        border-color: rgba(255, 0, 0, 0.25);
+        border-top-color: red;
+        animation-play-state: paused;
+      }
+      #startup-load-check-host .startup-load-check-title {
+        margin-bottom: 8px;
+        font-size: 17px;
+      }
+      #startup-load-check-host .startup-load-check-status {
+        color: white;
+        font-size: 15px;
+      }
+      #startup-load-check-host .startup-load-check-detail {
+        min-height: 38px;
+        margin: 28px 0 0;
+        color: #d0d0d0;
+        line-height: 1.55;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-height: 280px;
+        overflow-y: auto;
+      }
+      #startup-load-check-host .startup-load-check-progress-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 18px;
+        color: #bbb;
+        font-size: 12px;
+      }
+      #startup-load-check-host .startup-load-check-progress {
+        height: 9px;
+        margin-top: 7px;
+        overflow: hidden;
+        border: 1px solid #555;
+        background: #181818;
+      }
+      #startup-load-check-host .startup-load-check-progress-bar {
+        width: 15%;
+        height: 100%;
+        background: linear-gradient(90deg, #8f7400, yellow);
+        box-shadow: 0 0 8px rgba(255, 255, 0, 0.35);
+        transition: width 300ms ease-out;
+      }
+      #startup-load-check-host [data-state='slow'] .startup-load-check-progress-bar {
+        background: linear-gradient(90deg, #945600, orange);
+      }
+      #startup-load-check-host [data-state='error'] .startup-load-check-progress-bar {
+        background: linear-gradient(90deg, #630000, #e00000);
+        box-shadow: none;
+      }
+      #startup-load-check-host .startup-load-check-download {
+        margin: 7px 0 0;
+        color: #fff28a;
+        animation: startup-download-pulse 1.6s ease-in-out infinite;
+      }
+      @keyframes startup-download-pulse {
+        50% { opacity: 0.45; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #startup-load-check-host .startup-load-check-download {
+          animation: none;
+        }
+      }
+      #startup-load-check-host .startup-load-check-hint {
+        margin: 16px 0 0;
+        color: #999;
+        font-size: 12px;
+      }
+      #startup-load-check-host .startup-load-check-feedback {
+        margin: 8px 0 0;
+        color: #aaa;
+        font-size: 12px;
+      }
+      #startup-load-check-host .startup-load-check-feedback a {
+        color: yellow;
+      }
+      #startup-load-check-host .message-box-footer {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        padding: 20px;
+      }
+      #startup-load-check-host .dialog-button {
+        width: 126px;
+        height: 25px;
+        border: 1px red outset;
+        background: darkred;
+        color: yellow;
+      }
+      #startup-load-check-host .dialog-button:hover {
+        background: orangered;
+      }
+      #startup-load-check-host [hidden] {
+        display: none !important;
+      }
+      #startup-load-check-diagnostic-text {
+        width: 100%;
+        height: 120px;
+        margin-top: 12px;
+        box-sizing: border-box;
+        background: #111;
+        color: #ddd;
+        font-size: 12px;
+      }
+      @keyframes startup-load-check-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (max-height: 620px) {
+        body {
+          align-items: flex-start;
+        }
+      }
+    </style>
+    <script>
+      window.__ra2webTransportMode = 'websocket-only';
+    </script>
+  </head>
+  <body class="no-js">
+    <div id="ra2web-root">
+      <div id="startup-load-check-host">
+        <div
+          id="startup-load-check"
+          class="message-box game-res-box startup-load-check"
+          data-state="loading"
+          role="status"
+          aria-live="polite"
+        >
+          <div class="message-box-content">
+            <div class="startup-load-check-heading">
+              <div class="startup-load-check-spinner" aria-hidden="true"></div>
+              <div>
+                <div id="startup-load-check-title" class="startup-load-check-title">加载检测</div>
+                <div id="startup-load-check-status" class="startup-load-check-status">正在启动客户端...</div>
+              </div>
+            </div>
+            <p id="startup-load-check-detail" class="startup-load-check-detail">
+              正在加载客户端配置和界面资源。
+            </p>
+            <div class="startup-load-check-progress-meta">
+              <span>加载版本：<strong id="startup-load-check-version">__RA2WEB_STARTUP_ASSET_VERSION__</strong></span>
+              <span>启动进度</span>
+            </div>
+            <div
+              id="startup-load-check-progress"
+              class="startup-load-check-progress"
+              role="progressbar"
+              aria-label="启动进度"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="15"
+            >
+              <div id="startup-load-check-progress-bar" class="startup-load-check-progress-bar"></div>
+            </div>
+            <p id="startup-load-check-download" class="startup-load-check-download" hidden>资源正在下载中，请等待</p>
+            <textarea id="startup-load-check-diagnostic-text" aria-label="可复制的启动诊断信息" readonly hidden></textarea>
+            <p class="startup-load-check-hint">如果页面长时间停留在这里，可以重新加载后再试。</p>
+          </div>
+          <div class="message-box-footer">
+            <button id="startup-load-check-diagnostics" class="dialog-button" type="button" hidden>复制错误信息</button>
+            <button
+              id="startup-load-check-retry"
+              class="dialog-button"
+              type="button"
+              hidden
+              onclick="location.reload()"
+            >
+              重新加载
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script id="startup-load-check-runtime">
+      window.__ra2webStartupLoadCheck.mount();
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

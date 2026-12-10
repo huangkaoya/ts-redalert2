@@ -1,0 +1,28 @@
+.yuri-debug {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    overflow: auto;
+    padding: 2rem max(1rem, calc((100% - 42rem) / 2));
+    background: #11161c;
+    color: #eef2f6;
+    color-scheme: dark;
+    font: 1rem / 1.55 system-ui, sans-serif;
+}
+
+.yuri-debug a { color: #b9d5f4; }
+.yuri-debug h1 { color: inherit; }
+.yuri-debug fieldset { display: grid; gap: .45rem; padding: 1rem; }
+.yuri-debug input, .yuri-debug button { font: inherit; color: inherit; }
+.yuri-debug input { max-width: 100%; }
+.yuri-debug label:not(:first-child) { margin-top: .5rem; }
+.yuri-debug button { justify-self: start; padding: .3rem .7rem; margin-top: .65rem; }
+.yuri-debug button:disabled { opacity: .55; }
+.yuri-debug-numbers { display: flex; flex-wrap: wrap; gap: .7rem 1.5rem; }
+.yuri-debug-numbers label { display: grid; margin-top: .5rem; }
+.yuri-debug-numbers input { width: 12rem; box-sizing: border-box; }
+.yuri-debug [role="alert"] { color: #ffaea9; overflow-wrap: anywhere; }
+.yuri-debug dl { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1rem; }
+.yuri-debug dd { margin: 0; }
+.yuri-debug table { width: 100%; border-collapse: collapse; }
+.yuri-debug th, .yuri-debug td { border-bottom: 1px solid #4a545e; text-align: left; padding: .35rem .25rem; }

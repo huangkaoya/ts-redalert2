@@ -1,0 +1,16 @@
+{
+  "name": "@ra2web/game-api",
+  "version": "0.87.3",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.ts"
+    }
+  },
+  "dependencies": {
+    "@types/three": "0.93.31",
+    "three": "0.94.0"
+  }
+}

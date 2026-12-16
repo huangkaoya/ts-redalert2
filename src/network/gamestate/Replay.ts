@@ -1,5 +1,6 @@
 import { DataStream } from '@/data/DataStream';
 import { GameOpts } from '@/game/gameopts/GameOpts';
+import { isPlySkirmish } from '@/game/gameopts/PlySkirmish';
 import { Parser } from '@/network/gameopt/Parser';
 import { Serializer } from '@/network/gameopt/Serializer';
 import { Base64 } from '@/util/Base64';
@@ -15,6 +16,9 @@ const REPLAY_MAGIC = 0x52324152;
 const LEGACY_REPLAY_FORMAT_VERSION = 1;
 const CHRONO_DIVIDE_REPLAY_VERSIONS = new Set([5, 6]);
 const CHRONO_DIVIDE_REPLAY_TAG = 'RA2TSREPL_v';
+// Local extension with the v6 payload. Clients without the rule must reject
+// the header instead of silently simulating a different route.
+const PLY_WATER_REPLAY_TAG = 'RA2TSREPL_v6_plywater1';
 
 export interface ActionRecord {
     tick: number;
@@ -47,6 +51,7 @@ export interface ReplayHeader {
     modHash: string;
     gameOptsSerialized: string;
     replayVersion?: number;
+    plyWaterRule?: 1;
 }
 
 interface ParsedChronoDivideHeader extends ReplayHeader {
@@ -85,6 +90,17 @@ export class Replay {
             .slice(0, 128);
     }
 
+    startRecording(gameId: string, timestamp: number, gameOpts: GameOpts, plyWater: boolean): void {
+        this.gameId = gameId;
+        // GameFactory seeds local battles with the full millisecond timestamp.
+        // Keep the historical seconds field for all standard recordings.
+        const ford = plyWater && isPlySkirmish(gameId, gameOpts);
+        this.gameTimestamp = ford ? timestamp : Math.floor(timestamp / 1000);
+        this.gameOpts = { ...gameOpts };
+        if (ford) this.gameOpts.plyWaterRule = 1;
+        else delete this.gameOpts.plyWaterRule;
+    }
+
     finish(currentTick: number): void {
         this.finishedTick = currentTick;
     }
@@ -110,8 +126,9 @@ export class Replay {
 
         const engineVersion = normalizeEngineVersion(this.engineVersion);
         const gameOptsSerialized = new Serializer().serializeOptions(this.gameOpts);
+        const plyWater = this.gameOpts.plyWaterRule === 1 && isPlySkirmish(this.gameId, this.gameOpts);
         const lines = [
-            `${CHRONO_DIVIDE_REPLAY_TAG}6`,
+            plyWater ? PLY_WATER_REPLAY_TAG : `${CHRONO_DIVIDE_REPLAY_TAG}6`,
             `ENGINE ${engineVersion} ${this.modHash}`,
             `${this.gameId} ${this.gameTimestamp} ${gameOptsSerialized}`,
         ];
@@ -165,8 +182,8 @@ export class Replay {
     async parseHeader(data: string | Blob): Promise<ReplayHeader> {
         const serialized = (typeof data === 'string' ? data : await data.text()).replace(/^\uFEFF/, '');
         if (serialized.startsWith(CHRONO_DIVIDE_REPLAY_TAG)) {
-            const { replayVersion, engineVersion, modHash, gameId, gameTimestamp, gameOptsSerialized } = parseChronoDivideHeader(serialized);
-            return { replayVersion, engineVersion, modHash, gameId, gameTimestamp, gameOptsSerialized };
+            const { lines, ...header } = parseChronoDivideHeader(serialized);
+            return header;
         }
 
         const bytes = base64ToUint8Array(serialized);
@@ -197,6 +214,12 @@ export class Replay {
         this.gameId = header.gameId;
         this.gameTimestamp = header.gameTimestamp;
         this.gameOpts = parser.parseOptions(header.gameOptsSerialized);
+        if (header.plyWaterRule) {
+            if (!isPlySkirmish(header.gameId, this.gameOpts)) {
+                throw new Error('The ford rule requires a local skirmish recording');
+            }
+            this.gameOpts.plyWaterRule = header.plyWaterRule;
+        }
         this.name = meta?.name ?? this.gameOpts.mapTitle;
         this.timestamp = meta?.timestamp ?? 0;
         this.finishedTick = undefined;
@@ -285,6 +308,7 @@ export class Replay {
         this.finishedTick = ds.readUint32();
         this.timestamp = ds.readFloat64();
         this.gameOpts = migrateLegacyGameOpts(JSON.parse(ds.readUtf8WithLen()));
+        delete this.gameOpts.plyWaterRule; // No legacy binary recording used fords.
         const embeddedName = ds.readUtf8WithLen();
         this.name = meta?.name ?? embeddedName;
         if (meta?.timestamp !== undefined) {
@@ -344,11 +368,12 @@ export class Replay {
 
 function parseChronoDivideHeader(data: string): ParsedChronoDivideHeader {
     const lines = data.split(/\r?\n/);
+    const plyWater = lines[0] === PLY_WATER_REPLAY_TAG;
     const versionMatch = lines[0]?.match(/^RA2TSREPL_v(\d+)$/);
-    if (!versionMatch) {
+    if (!plyWater && !versionMatch) {
         throw new Error('Unknown replay format');
     }
-    const replayVersion = Number(versionMatch[1]);
+    const replayVersion = plyWater ? 6 : Number(versionMatch![1]);
     if (!CHRONO_DIVIDE_REPLAY_VERSIONS.has(replayVersion)) {
         throw new Error(`Unsupported replay version ${replayVersion}`);
     }
@@ -367,6 +392,7 @@ function parseChronoDivideHeader(data: string): ParsedChronoDivideHeader {
         : gameMatch[3];
     return {
         replayVersion,
+        ...(plyWater ? { plyWaterRule: 1 as const } : {}),
         engineVersion: engineMatch[1],
         modHash: engineMatch[2] ?? '0',
         gameId: gameMatch[1],

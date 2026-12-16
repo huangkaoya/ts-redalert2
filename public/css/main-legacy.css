@@ -1941,7 +1941,20 @@ input[type="range"]:focus {
 }
 
 #ra2web-root .opts.general-opts {
-    padding: 34px 86px;
+    height: 100%;
+    overflow-y: auto;
+    padding: 12px 60px;
+}
+
+#ra2web-root .opts.general-opts .slider-item,
+#ra2web-root .opts.general-opts .item {
+    margin: 5px 0;
+}
+
+#ra2web-root .opts.general-opts .performance-opts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    column-gap: 8px;
 }
 
 #ra2web-root .opts.general-opts .slider-item {
@@ -1957,7 +1970,7 @@ input[type="range"]:focus {
 }
 
 #ra2web-root .opts.general-opts fieldset + fieldset {
-    margin-top: 20px;
+    margin-top: 8px;
 }
 
 #ra2web-root .opts.general-opts .select {

@@ -64,6 +64,7 @@
     "jsqr": "^1.4.0",
     "liang-barsky": "^1.0.12",
     "mersenne-twister": "^1.1.0",
+    "ply2d": "0.1.1",
     "qrcode": "^1.5.4",
     "react": "19.2.4",
     "react-dom": "19.2.4",

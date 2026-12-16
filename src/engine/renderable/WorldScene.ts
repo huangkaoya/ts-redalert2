@@ -1,4 +1,7 @@
 import { pointEquals } from '../../util/geometry';
+import { plyEnabled } from '../ply2d/config';
+import { updateBattleFx, disposeBattleFx, type Explored } from '../ply2d/BattleFx';
+import { disposeSprites } from '../ply2d/SpriteCache';
 import { RenderableContainer } from '../gfx/RenderableContainer';
 import { CameraPan } from './CameraPan';
 import { CameraZoom } from './CameraZoom';
@@ -30,6 +33,7 @@ export class WorldScene extends RenderableContainer {
     };
     public cameraPan: CameraPan;
     public cameraZoom: CameraZoom;
+    public isExplored?: Explored;
     public shadowQuality: BoxedVar<ShadowQuality>;
     private initialized: boolean = false;
     private ambientLight: THREE.AmbientLight;
@@ -141,11 +145,13 @@ export class WorldScene extends RenderableContainer {
         const translation = new THREE.Vector3();
         camera.position.set(0, 0, 0);
         camera.translateZ(CAMERA_FAR * Coords.ISO_WORLD_SCALE);
+        // Pixel zoom changes the projection, never the map-space pan coordinates.
+        const panScale = plyEnabled ? 1 : camera.zoom;
         translation.set(elements[0], elements[1], elements[2]);
-        translation.multiplyScalar((pan.x * (camera.right - camera.left)) / this.viewport.width / camera.zoom);
+        translation.multiplyScalar((pan.x * (camera.right - camera.left)) / this.viewport.width / panScale);
         camera.position.add(translation);
         translation.set(elements[4], elements[5], elements[6]);
-        translation.multiplyScalar((-pan.y * (camera.top - camera.bottom)) / this.viewport.height / camera.zoom);
+        translation.multiplyScalar((-pan.y * (camera.top - camera.bottom)) / this.viewport.height / panScale);
         camera.position.add(translation);
         camera.zoom = zoom;
         camera.updateProjectionMatrix();
@@ -162,6 +168,7 @@ export class WorldScene extends RenderableContainer {
             this.scene.add(axesHelper);
             this.scene.add(this.ambientLight);
             const light = this.directionalLight;
+            if (plyEnabled) this.scene.userData.plySun = light;
             light.position.set(-87.012, 204.338, 195.409);
             if (this.lightFocusPoint) {
                 light.position.x += this.lightFocusPoint.x;
@@ -246,6 +253,7 @@ export class WorldScene extends RenderableContainer {
         }
         this._onCameraUpdate.dispatch(this, deltaTime);
         this.scene.updateMatrixWorld(false);
+        if (plyEnabled) updateBattleFx(this.scene, this.camera, deltaTime, this.isExplored);
         if (this.directionalLight.castShadow && this.hasShadowReceiverHeights) {
             if (!this.shadowFitter.fit(this.camera, this.directionalLight, this.viewport)) {
                 this.shadowFitter.invalidate();
@@ -267,6 +275,8 @@ export class WorldScene extends RenderableContainer {
         this.meshBatchManager?.updateMeshes();
     }
     dispose(): void {
+        disposeBattleFx(this.scene);
+        disposeSprites(this.scene);
         if (this.shadowQualityListener) {
             this.shadowQuality.onChange.unsubscribe(this.shadowQualityListener);
             this.shadowQualityListener = undefined;

@@ -6,6 +6,9 @@ import { MapSpriteTranslation } from "@/engine/renderable/MapSpriteTranslation";
 import { ShadowRenderable } from "@/engine/renderable/ShadowRenderable";
 import { isNotNullOrUndefined } from "@/util/typeGuard";
 import * as THREE from "three";
+import { FoliageBatch } from "@/engine/ply2d/FoliageBatch";
+import { MineralBatch } from "@/engine/ply2d/MineralBatch";
+import type { MapDetail } from "@/engine/ply2d/MapDetail";
 interface BatchShpSpec {
     shpFile: any;
     frameNo: number;
@@ -20,6 +23,7 @@ interface ObjectSpecs {
     shadow?: BatchShpSpec;
 }
 export class MapSpriteBatchLayer {
+    private readonly detail?: MapDetail;
     private label: string;
     private spriteUseDepth: (obj: any) => number;
     private theater: any;
@@ -39,6 +43,7 @@ export class MapSpriteBatchLayer {
     public meshNoDepth: boolean = false;
     constructor(label: string, batchedObjectRules: any[], spriteUseDepth: (obj: any) => number, theater: any, art: any, imageFinder: ImageFinder, camera: any, lighting: any, shpAggregator: ShpAggregator) {
         this.label = label;
+        this.detail = FoliageBatch.create(label, camera, lighting, theater) ?? MineralBatch.create(label, lighting);
         this.spriteUseDepth = spriteUseDepth;
         this.theater = theater;
         this.art = art;
@@ -83,8 +88,9 @@ export class MapSpriteBatchLayer {
             .filter(isNotNullOrUndefined);
         return this.shpAggregator.aggregate(shpFrameInfos, filename);
     }
-    update(deltaTime: number): void { }
+    update(time: number): void { this.detail?.update(time); }
     updateLighting(): void {
+        this.detail?.updateLighting();
         this.batchShpSpecsByObject.forEach((specs, obj) => {
             specs.main.lightMult?.copy(this.lighting.compute(obj.art.lightingType, obj.tile));
         });
@@ -102,6 +108,11 @@ export class MapSpriteBatchLayer {
         return obj.art.paletteType + "_" + obj.art.customPaletteName;
     }
     addObject(obj: any): void {
+        if (this.detail?.matches(obj)) {
+            this.create3DObject();
+            this.detail.addObject(obj, this.target!);
+            return;
+        }
         const batchKey = this.getBatchKey(obj);
         let builders = this.batchShpBuilders.get(batchKey);
         if (!builders) {
@@ -186,6 +197,7 @@ export class MapSpriteBatchLayer {
         };
     }
     removeObject(obj: any): void {
+        if (this.detail?.hasObject(obj)) return this.detail.removeObject(obj);
         const specs = this.batchShpSpecsByObject.get(obj);
         if (!specs)
             return;
@@ -212,9 +224,10 @@ export class MapSpriteBatchLayer {
         }
     }
     hasObject(obj: any): boolean {
-        return this.batchShpSpecsByObject.has(obj);
+        return this.batchShpSpecsByObject.has(obj) || !!this.detail?.hasObject(obj);
     }
     getObjectFrameCount(obj: any): number {
+        if (this.detail?.hasObject(obj)) return this.detail.getObjectFrameCount(obj);
         const specs = this.batchShpSpecsByObject.get(obj);
         if (!specs) {
             throw new Error(`Batch SHP spec for object "${obj.name}" not found`);
@@ -222,6 +235,7 @@ export class MapSpriteBatchLayer {
         return specs.main.shpFile.numImages * (specs.shadow ? 0.5 : 1);
     }
     setObjectFrame(obj: any, frameIndex: number): void {
+        if (this.detail?.hasObject(obj)) return this.detail.setObjectFrame(obj, frameIndex);
         const specs = this.batchShpSpecsByObject.get(obj);
         if (!specs) {
             throw new Error(`Batch SHP spec for object "${obj.name}" not found`);
@@ -245,6 +259,7 @@ export class MapSpriteBatchLayer {
         }
     }
     dispose(): void {
+        this.detail?.dispose();
         [
             ...this.batchShpBuilders.values(),
             ...this.shadowBatchShpBuilders,

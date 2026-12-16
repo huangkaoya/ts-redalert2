@@ -1,4 +1,6 @@
 import { DataStream } from '@/data/DataStream';
+import { loadPixelAtlases } from '@/engine/ply2d/atlases';
+import type { GraphicsOptions } from '@/gui/screen/options/GraphicsOptions';
 import { OperationCanceledError } from '@puzzl/core/lib/async/cancellation';
 import { ResourceType, theaterSpecificResources } from '@/engine/resourceConfigs';
 import { Engine } from '@/engine/Engine';
@@ -21,19 +23,23 @@ import { BuildingAnimArtProps } from '@/engine/renderable/entity/building/Buildi
 import { isBetween } from '@/util/math';
 import { MixFile } from '@/data/MixFile';
 import { isIpad } from '@/util/userAgent';
+import { applyPlyWater } from '@/game/gameopts/PlySkirmish';
 import { GameOptRandomGen } from '@/game/gameopts/GameOptRandomGen';
 import { DebugRenderable } from '@/engine/renderable/DebugRenderable';
 import { MixinRules } from '@/game/ini/MixinRules';
 import { isNotNullOrUndefined } from '@/util/typeGuard';
 import * as GameApi from '@/game/api';
 export class GameLoader {
-    constructor(private appVersion: string, private workerHostApi: any, private cdnResourceLoader: any, private appResourceLoader: any, private rules: any, private gameModes: any, private sound: any, private iniLogger: any, private actionLogger: any, private speedCheat: any, private gameResConfig: any, private vxlGeometryPool: any, private buildingImageDataCache: any, private debugBotIndex: any, private devMode: boolean) { }
-    async load(gameId: string, timestamp: number, gameOptions: any, mapFile: any, playerName: string, isSinglePlayer: boolean, loadingScreenApi: any, cancellationToken?: any): Promise<any> {
+    constructor(private appVersion: string, private workerHostApi: any, private cdnResourceLoader: any, private appResourceLoader: any, private rules: any, private gameModes: any, private sound: any, private iniLogger: any, private actionLogger: any, private speedCheat: any, private gameResConfig: any, private vxlGeometryPool: any, private buildingImageDataCache: any, private debugBotIndex: any, private devMode: boolean, private graphics?: GraphicsOptions) { }
+    async load(gameId: string, timestamp: number, gameOptions: any, mapFile: any, playerName: string | undefined, isSinglePlayer: boolean, loadingScreenApi: any, cancellationToken?: any): Promise<any> {
         const loadingPlayerInfos = this.resolveLoadingPlayerInfos(gameId, timestamp, gameOptions);
         loadingScreenApi.start(loadingPlayerInfos, gameOptions.mapTitle, playerName);
         try {
             this.workerHostApi?.warmUpPool?.();
-            return await this.doLoad(gameId, timestamp, gameOptions, mapFile, playerName, isSinglePlayer, loadingScreenApi, cancellationToken);
+            const art = this.graphics?.pixelArt.value ? loadPixelAtlases() : undefined;
+            const result = await this.doLoad(gameId, timestamp, gameOptions, mapFile, playerName, isSinglePlayer, loadingScreenApi, cancellationToken);
+            if (art) await art;
+            return result;
         }
         finally {
             this.workerHostApi?.dispose?.();
@@ -49,7 +55,7 @@ export class GameLoader {
             countryId: generatedCountries.get(player) ?? player.countryId,
         }));
     }
-    private async doLoad(gameId: string, timestamp: number, gameOptions: any, mapFile: any, playerName: string, isSinglePlayer: boolean, loadingScreenApi: any, cancellationToken?: any): Promise<any> {
+    private async doLoad(gameId: string, timestamp: number, gameOptions: any, mapFile: any, playerName: string | undefined, isSinglePlayer: boolean, loadingScreenApi: any, cancellationToken?: any): Promise<any> {
         if (!Engine.vfs) {
             throw new Error('Virtual File System not initialized');
         }
@@ -72,6 +78,8 @@ export class GameLoader {
             throw new Error(`Bot library version mismatch. Expected ${this.appVersion}, but got ${botsLib.version}`);
         }
         const { game, theater } = await this.createGame(gameId, timestamp, gameOptions, mapFile, isSinglePlayer, botsLib);
+        const plyWater = applyPlyWater(game.map.terrain, gameId, gameOptions, playerName,
+            isSinglePlayer, this.graphics?.pixelArt.value === true);
         let hudSide = SideType.GDI;
         let localPlayer: any;
         if (playerName) {
@@ -140,7 +148,7 @@ export class GameLoader {
         cancellationToken?.throwIfCancelled();
         loadingScreenApi.onLoadProgress(95);
         await sleep(1);
-        return { game, theater, hudSide, cameoFilenames };
+        return { game, theater, hudSide, cameoFilenames, plyWater };
     }
     private collectCameoFileNames(game: any): string[] {
         const filenames: string[] = [];

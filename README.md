@@ -1,8 +1,8 @@
 # ts-redalert2 · 红色警戒 2 与尤里的复仇网页版引擎
 
-[English](README.en.md) · [快速开始](#快速开始) · [尤里的复仇支持进度](#尤里的复仇支持进度) · [Three.js 特效开发](guides/effects.md) · [万级对象性能测试](guides/performance.md)
+[English](README.en.md) · [快速开始](#快速开始) · [像素红警](#像素红警) · [尤里的复仇支持进度](#尤里的复仇支持进度) · [Three.js 特效开发](guides/effects.md) · [万级对象性能测试](guides/performance.md)
 
-**ts-redalert2 是用 TypeScript 和 Three.js 开发的开源网页版即时战略（RTS）引擎。** 它在浏览器里重现《命令与征服：红色警戒2》（红警2 / RA2）的玩法，支持遭遇战、录像回放和弹幕互动对战，正在扩展《尤里的复仇》（YR）的兼容性。游玩时请自行导入正版游戏资源。
+**ts-redalert2 是用 TypeScript 和 Three.js 开发的开源网页版即时战略（RTS）引擎。** 它在浏览器里重现《命令与征服：红色警戒2》（红警2 / RA2）的玩法，支持遭遇战、录像回放和弹幕互动对战。你可以保留经典画面，也可以切换到「像素红警」，拉近镜头看坦克压过草地、涉水上岸。《尤里的复仇》（YR）兼容性仍在开发中。游玩时请自行导入正版游戏资源。
 
 **ts-redalert2 is an open-source browser RTS engine for Command & Conquer: Red Alert 2.** This TypeScript reimplementation uses Three.js and WebGL 2 for rendering, React for the interface and Vite for development. Yuri's Revenge support is in progress. [English setup and compatibility guide →](README.en.md)
 
@@ -40,7 +40,21 @@ bun run dev --host 127.0.0.1
 2. 按资源导入提示选择自己的《红色警戒 2》游戏文件夹。[导入器](src/engine/gameRes/GameResImporter.ts)会查找 `ra2.mix`、`language.mix` 和 `multi.mix`，音乐文件 `theme.mix` 可选。
 3. 进入遭遇战，选择地图、阵营和电脑对手。只想试试渲染时，在同一开发服务器打开 `/src/test/rendering/scale.html`，无需导入游戏资源。
 
-### 尤里的复仇支持进度
+## 像素红警
+
+在主菜单的 **选项 → 图形设置** 中勾选 **高清像素风**，再开始对局或播放录像。用鼠标滚轮可将战场放大至 5 倍。这个选项默认关闭，回到主菜单即可切换。
+
+![像素红警实机动图，犀牛坦克在「岛屿之战」中驶入浅滩，溅起水花后爬上对岸](guides/media/pixel-red-alert.gif)
+
+*「岛屿之战」实机录制。每次只指定对岸的目的地，犀牛坦克会自行选路，驶入浅滩时减速，爬上岸后再加速。*
+
+像素模式使用 [ply2d](https://github.com/danielwh2/ply2d) 绘制体素单位。温带草地会随风摆动，车辆和旋翼会扰动草叶，矿石会随采集减少。[树木、阴影和矿石图集](src/engine/ply2d/art)随仓库提供，加载失败时对应图层会使用原版素材。游戏文件仍需自行导入。
+
+**只有本地单人遭遇战会启用坦克涉水。** 浅滩从可通行的岸边向水中延伸最多两格，沙滩作为入口。履带车辆以基础速度的 45% 涉水。如果走陆路更快，坦克仍会绕行。深水、桥面、步兵和舰船沿用原规则。
+
+关闭开关后新开的对局和所有联机对局均沿用原版通行规则。回放按录制时的规则运行，不受当前画面设置影响。启用涉水的录像需要支持此规则的客户端，旧录像仍可播放。
+
+## 尤里的复仇支持进度
 
 公开主分支默认运行 **Red Alert 2**。[引擎配置](src/engine/Engine.ts)已区分尤复的地形和 `md` 文件名，[虚拟文件系统](src/data/vfs/VirtualFileSystem.ts)也有 `ra2md.mix`、`langmd.mix` 等读取逻辑。目前这部分仍在开发，尚未验证完整的尤复战役、阵营或第三方 MOD 兼容性。
 

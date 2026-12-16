@@ -1,3 +1,4 @@
+import type { FlakEvents } from '@/engine/ply2d/Flak';
 import { EventType } from '@/game/event/EventType';
 import { CompositeDisposable } from '@/util/disposable/CompositeDisposable';
 import { Coords } from '@/game/Coords';
@@ -33,12 +34,13 @@ export class WarheadDetonateFxHandler {
     private renderableManager: RenderableManager;
     private disposables: CompositeDisposable;
     private handleWarheadDetonation: (event: WarheadDetonateEvent) => void;
-    constructor(game: Game, renderableManager: RenderableManager) {
+    constructor(game: Game, renderableManager: RenderableManager, flak?: FlakEvents) {
         this.game = game;
         this.renderableManager = renderableManager;
         this.disposables = new CompositeDisposable();
         this.handleWarheadDetonation = (event: WarheadDetonateEvent) => {
-            let explodeAnim = event.explodeAnim;
+            // Replace only a matching smoke puff. Keep other warhead and lightning effects.
+            let explodeAnim = flak?.detonate(event) ? undefined : event.explodeAnim;
             if (explodeAnim) {
                 this.renderableManager.createTransientAnim(explodeAnim, (anim) => {
                     let position = event.position.clone();

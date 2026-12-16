@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { pointEquals } from '@/util/geometry';
 import { PointerType } from '@/engine/type/PointerType';
 import { clamp } from '@/util/math';
+import { plyEnabled } from '@/engine/ply2d/config';
 export class CameraPanHandler {
     private startPos?: {
         x: number;
@@ -25,6 +26,7 @@ export class CameraPanHandler {
         }
         this.lastUpdate = time;
         if (!this.panVector.x && !this.panVector.y) {
+            if (plyEnabled && this.stickyMode && this.initialPan) this.cameraPan.setPan({ ...this.initialPan });
             this.pointer.setPointerType(PointerType.Pan);
             return;
         }
@@ -73,8 +75,9 @@ export class CameraPanHandler {
         }
         if (sticky) {
             this.initialPan ||= this.cameraPan.getPan();
-            this.panVector.x = this.startPos.x - pointer.x;
-            this.panVector.y = this.startPos.y - pointer.y;
+            const zoom = plyEnabled ? this.worldScene.cameraZoom.getZoom() : 1;
+            this.panVector.x = (this.startPos.x - pointer.x) / zoom;
+            this.panVector.y = (this.startPos.y - pointer.y) / zoom;
         }
         else {
             const rate = (this.panRate.value / 5) * 100;

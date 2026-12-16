@@ -1,3 +1,6 @@
+import { isPlyDiskLaser, PlyDiskLaser } from "@/engine/ply2d/DiskLaser";
+import { isApocMissile, registerApocMissile } from "@/engine/ply2d/ApocMissile";
+import { isPlyFlak } from "@/engine/ply2d/Flak";
 import { WithPosition } from "@/engine/renderable/WithPosition";
 import { ShpRenderable } from "@/engine/renderable/ShpRenderable";
 import { Projectile as GameProjectile, ProjectileState } from "@/game/gameobject/Projectile";
@@ -115,7 +118,7 @@ export class Projectile {
             obj.matrixAutoUpdate = false;
             this.withPosition.matrixUpdate = true;
             this.withPosition.applyTo(this);
-            this.createObjects(obj);
+            if (!registerApocMissile(obj, this.gameObject)) this.createObjects(obj);
         }
     }
     setPosition(position: {
@@ -303,7 +306,7 @@ export class Projectile {
             else if (this.gameObject.fromWeapon.warhead.rules.nukeMaker) {
                 animName = this.rules.audioVisual.nukeTakeOff;
             }
-            if (animName) {
+            if (animName && !isPlyFlak(this.gameObject)) {
                 renderableManager.createTransientAnim(animName, (anim: any) => {
                     anim.setPosition(this.gameObject.position.worldPosition);
                     if (fireOffset.length) {
@@ -312,7 +315,15 @@ export class Projectile {
                 });
             }
         }
-        if (weaponRules.isLaser) {
+        if (isPlyDiskLaser(this.gameObject.fromObject, weaponRules)) {
+            const inner = this.rules.getIni().getSection(weaponRules.name)?.getNumberArray("LaserInnerColor") ?? [];
+            const durationMs = 1000 * weaponRules.laserDuration / GameSpeed.BASE_TICKS_PER_SECOND / this.gameSpeed.value;
+            renderableManager.addEffect(new PlyDiskLaser(
+                this.gameObject.position.worldPosition, this.gameObject.target.getWorldCoords(),
+                this.gameObject.fromObject, this.gameObject.target.obj, inner, durationMs
+            ));
+        }
+        else if (weaponRules.isLaser) {
             const startPos = this.gameObject.position.worldPosition.clone();
             const offsetVector = new THREE.Vector3();
             if (fireOffset.length) {
@@ -361,7 +372,7 @@ export class Projectile {
             const radBeamFx = new RadBeamFx(this.camera, startPos, endPos, color, duration, 1);
             renderableManager.addEffect(radBeamFx);
         }
-        if (this.objectArt.useLineTrail) {
+        if (this.objectArt.useLineTrail && !isApocMissile(this.gameObject)) {
             const color = new THREE.Color().fromArray(this.objectArt.lineTrailColor.map((c: number) => c / 255));
             const colorDecrement = this.objectArt.lineTrailColorDecrement;
             const lineTrailFx = new LineTrailFx(() => this.target, color, colorDecrement, this.gameSpeed, this.camera);

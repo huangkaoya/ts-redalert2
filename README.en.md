@@ -1,6 +1,6 @@
 # ts-redalert2 · Red Alert 2 & Yuri's Revenge browser engine
 
-[中文说明](README.md) · [Three.js effects](guides/effects.md) · [Rendering benchmark](guides/performance.md) · [Source code](src/)
+[中文说明](README.md) · [Pixel Red Alert](#pixel-red-alert) · [Three.js effects](guides/effects.md) · [Rendering benchmark](guides/performance.md) · [Source code](src/)
 
 **ts-redalert2 is an open-source real-time strategy (RTS) engine for Command & Conquer: Red Alert 2 (RA2).** It reimplements game logic in TypeScript, draws the battlefield with Three.js and WebGL 2, and uses React for menus and the in-game HUD. You can play skirmishes, review replays and experiment with live chat interactions. Bring your own game data.
 
@@ -22,6 +22,20 @@ bun run dev --host 127.0.0.1
 Open the HTTPS address printed by Vite (port `4000` by default). When prompted, select the folder from your own RA2 installation containing `ra2.mix`, `language.mix` and `multi.mix`. The [local importer](src/engine/gameRes/GameResImporter.ts) treats `theme.mix` as optional. Choose a map, side and computer opponent to start a skirmish.
 
 **Want to try the renderer without game files?** Open `/src/test/rendering/scale.html` on the same development server. The page uses generated geometry and takes two measurements, one at full view and one while panning.
+
+## Pixel Red Alert
+
+Enable **HD pixel art** in **Options → Graphics** before starting a match or replay. The setting defaults to off. Return to the main menu to switch back. In pixel mode, the mouse wheel zooms the battlefield from 1× to 5×.
+
+![Pixel Red Alert gameplay showing a Rhino Tank crossing the shallows and climbing the opposite bank](guides/media/pixel-red-alert.gif)
+
+*Recorded in a local skirmish on `mp02t2.map`. Each crossing takes one move order to the far bank. The Rhino Tank picks its route, slows down in the water and picks up speed on land.*
+
+This mode uses [ply2d](https://github.com/danielwh2/ply2d) to draw voxel units. Wind, vehicles and rotors disturb temperate grass, and individual stones disappear as harvesters mine a deposit. The repository includes [tree, shadow and mineral atlases](src/engine/ply2d/art). Each layer falls back to the original sprites if its atlas fails to load. You still need your own game files.
+
+In **local single-player skirmishes**, this option also lets tracked vehicles ford shallow water. Shallows extend up to two water tiles from a passable bank, with beach tiles serving as the approach. Vehicles travel at 45% of base speed in the shallows and regain land speed on exit. Pathfinding accounts for the slowdown and can choose a faster dry route. Deep water, bridge decks, infantry and ships retain their original rules.
+
+All multiplayer matches and new games with the setting off use the original movement rules. Replays follow the recorded rules regardless of the current graphics setting. Ford-enabled recordings require a client that supports the rule. Older recordings remain playable.
 
 ## Why use TypeScript and Three.js for an RTS?
 

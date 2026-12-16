@@ -1,4 +1,5 @@
 import { rectContainsPoint } from '@/util/geometry';
+import { plyEnabled } from '@/engine/ply2d/config';
 import { PointerType } from '@/engine/type/PointerType';
 import { ActionFilter } from './DefaultActionHandler';
 import { isMacFirefox } from '@/util/userAgent';
@@ -373,6 +374,20 @@ export class WorldInteraction {
         }
     };
     private readonly handleWheel = (event: any): void => {
+        if (plyEnabled) {
+            const viewport = this.worldScene.viewport;
+            if (!event.wheelDeltaY || !rectContainsPoint(viewport, event.pointer)) return;
+            const before = this.cameraZoom.getZoom();
+            // Zoom listeners may clamp the camera to new map bounds immediately.
+            const pan = this.worldScene.cameraPan.getPan();
+            this.cameraZoom.applyStep(event.wheelDeltaY > 0 ? -0.25 : 0.25);
+            const shift = 1 / before - 1 / this.cameraZoom.getZoom();
+            this.worldScene.cameraPan.setPan({
+                x: pan.x + (event.pointer.x - viewport.x - viewport.width / 2) * shift,
+                y: pan.y + (event.pointer.y - viewport.y - viewport.height / 2) * shift,
+            });
+            return;
+        }
         this.cameraZoom.applyStep(event.wheelDeltaY > 0 ? -0.1 : 0.1);
     };
     private readonly handleMinimapClick = (tile: any): void => {

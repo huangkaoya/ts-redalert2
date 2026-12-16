@@ -165,6 +165,13 @@ export const GeneralOpts: React.FC<GeneralOptsProps> = ({ strings, options, full
     </fieldset>
     <fieldset>
       <legend>{strings.get("TS:GfxOpts")}</legend>
+      <div className="item" data-r-tooltip={strings.get("STT:PixelArt")}>
+        <label>
+          <span className="label">{strings.get("TS:PixelArt")}</span>
+          <input type="checkbox" disabled={inGame} defaultChecked={options.graphics.pixelArt.value}
+            onChange={(event) => (options.graphics.pixelArt.value = event.target.checked)}/>
+        </label>
+      </div>
       <div className="item">
         <span className="label">{strings.get("TS:Resolution")}</span>
         <ResolutionSelect resolution={options.graphics.resolution} fullScreen={fullScreen as any} strings={strings}/>
@@ -189,7 +196,7 @@ export const GeneralOpts: React.FC<GeneralOptsProps> = ({ strings, options, full
         </Select>
       </div>
     </fieldset>
-    <fieldset>
+    <fieldset className="performance-opts">
       <legend>Performance</legend>
       {performanceOptionItems.map((item) => (<div className="item" key={item.key}>
           <label>

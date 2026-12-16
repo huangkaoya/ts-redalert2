@@ -1,3 +1,7 @@
+import { plyEnabled, setPlyEnabled } from '@/engine/ply2d/config';
+import { FlakEvents } from '@/engine/ply2d/Flak';
+import { ShroudType, type MapShroud } from '@/game/map/MapShroud';
+import type { GameObject } from '@/game/gameobject/GameObject';
 import { CompositeDisposable } from '@/util/disposable/CompositeDisposable';
 import { WorldScene } from '@/engine/renderable/WorldScene';
 import { WorldViewportHelper } from '@/engine/util/WorldViewportHelper';
@@ -21,6 +25,7 @@ import { VxlBuilderFactory } from '@/engine/renderable/builder/VxlBuilderFactory
 import { Coords } from '@/game/Coords';
 export class WorldView {
     private disposables = new CompositeDisposable();
+    private shroud?: MapShroud;
     private worldScene?: WorldScene;
     private worldSound?: WorldSound;
     private mapRenderable?: MapRenderable;
@@ -41,9 +46,18 @@ export class WorldView {
             });
         }
         catch { }
+        setPlyEnabled(this.generalOptions.graphics.pixelArt?.value === true);
         const worldScene = WorldScene.factory(worldViewport, this.runtimeVars.freeCamera, this.generalOptions.graphics.shadows);
+        if (plyEnabled && !this.runtimeVars.freeCamera.value) {
+            worldScene.cameraZoom.setZoom(Math.max(1, Math.min(2, worldViewport.width / 640, worldViewport.height / 360)));
+        }
         this.disposables.add(worldScene);
         this.worldScene = worldScene;
+        if (plyEnabled) {
+            const resize = () => this.updatePanLimits(this.game.map, worldScene.cameraPan, worldScene.viewport);
+            worldScene.cameraZoom.onChange.subscribe(resize);
+            this.disposables.add(() => worldScene.cameraZoom.onChange.unsubscribe(resize));
+        }
         this.updatePanLimits(this.game.map, worldScene.cameraPan, worldViewport);
         const startLocationIndex = (!localPlayer || localPlayer.isObserver)
             ? this.game.getCombatants()[0].startLocation
@@ -66,6 +80,7 @@ export class WorldView {
         const viewportHelper = new WorldViewportHelper(worldScene);
         const tileIntersectHelper = new MapTileIntersectHelper(this.game.map, worldScene);
         const playerShroud = localPlayer ? this.game.mapShroudTrait.getPlayerShroud(localPlayer) : undefined;
+        this.shroud = localPlayer?.isObserver ? undefined : playerShroud;
         const worldSound = new WorldSound(this.sound, localPlayer, playerShroud, viewportHelper, tileIntersectHelper, this.game.getWorld(), worldScene as any, this.renderer);
         worldSound.init();
         this.disposables.add(worldSound, () => (this.worldSound = undefined));
@@ -105,7 +120,26 @@ export class WorldView {
         const chronoFx = new ChronoFxHandler(this.game, renderableManager as any);
         chronoFx.init();
         this.disposables.add(chronoFx);
-        const warheadFx = new WarheadDetonateFxHandler(this.game, renderableManager as any);
+        let flak: FlakEvents | undefined;
+        if (plyEnabled) {
+            // Read the current player's shroud even after changing replay perspective.
+            const explored = worldScene.isExplored = (x: number, y: number, z: number) =>
+                this.shroud?.getShroudTypeByTileCoords(Math.floor(x / Coords.LEPTONS_PER_TILE),
+                    Math.floor(z / Coords.LEPTONS_PER_TILE), Math.floor(Coords.worldToTileHeight(y))) !== ShroudType.Unexplored;
+            // Inviso shells can detonate before the next render frame. Snapshot the
+            // muzzle on spawn, then pair it with the actual scattered hit.
+            const shots = new FlakEvents(renderableManager,
+                p => viewportHelper.distanceToViewport(p) <= 128 * worldScene.cameraZoom.getZoom(),
+                p => explored(p.x, p.y, p.z));
+            const spawned = this.game.getWorld().onObjectSpawned;
+            const capture = (obj: GameObject) => {
+                if (obj.isProjectile()) shots.spawn(obj);
+            };
+            spawned.subscribe(capture);
+            this.disposables.add(() => spawned.unsubscribe(capture));
+            flak = shots;
+        }
+        const warheadFx = new WarheadDetonateFxHandler(this.game, renderableManager as any, flak);
         warheadFx.init();
         this.disposables.add(warheadFx);
         const superWeaponFxHandler = new SuperWeaponFxHandler(this.game, renderableManager as any, lightingDirector as any);
@@ -144,6 +178,7 @@ export class WorldView {
     }
     changeLocalPlayer(player: any): void {
         const shroud = player ? this.game.mapShroudTrait.getPlayerShroud(player) : undefined;
+        this.shroud = player?.isObserver ? undefined : shroud;
         this.worldSound?.changeLocalPlayer(player, shroud);
         this.mapRenderable?.setShroud(shroud);
     }
@@ -175,7 +210,12 @@ export class WorldView {
     private updatePanLimits(map: any, cameraPan: any, worldViewport: any): void {
         const p = new MapPanningHelper(map);
         const mapScreenBounds = this.computeMapScreenBounds(map.mapBounds.getLocalSize());
-        cameraPan.setPanLimits(p.computeCameraPanLimits(worldViewport, mapScreenBounds));
+        const zoom = plyEnabled ? this.worldScene.cameraZoom.getZoom() : 1;
+        cameraPan.setPanLimits(p.computeCameraPanLimits({
+            ...worldViewport,
+            width: worldViewport.width / zoom,
+            height: worldViewport.height / zoom,
+        }, mapScreenBounds));
     }
     private computeMapScreenBounds(localSize: {
         x: number;
@@ -189,5 +229,6 @@ export class WorldView {
     }
     dispose(): void {
         this.disposables.dispose();
+        setPlyEnabled(false);
     }
 }

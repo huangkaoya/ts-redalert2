@@ -2,6 +2,7 @@ import { MapSpriteTranslation } from "@/engine/renderable/MapSpriteTranslation";
 import { ShpRenderable } from "@/engine/renderable/ShpRenderable";
 import { ObjectType } from "@/engine/type/ObjectType";
 import * as THREE from "three";
+import { createTreeDisguise } from "@/engine/ply2d/FoliageBatch";
 
 // Fade out/in duration in milliseconds
 const FADE_OUT_MS = 200;
@@ -28,7 +29,7 @@ export class VehicleDisguisePlugin {
     private lastDisguised?: boolean;
     private disguisedAt?: number;
     private disguiseObj?: THREE.Object3D;
-    private disguiseRenderable?: ShpRenderable;
+    private disguiseRenderable?: ShpRenderable | ReturnType<typeof createTreeDisguise>;
 
     // Sequential fade state:
     // showingTree = which form is currently rendered
@@ -138,6 +139,9 @@ export class VehicleDisguisePlugin {
             this.renderable.posObj.visible = this.canSeeThroughDisguise;
             if (this.disguiseObj) {
                 this.disguiseObj.visible = true;
+                if (this.disguiseRenderable && "updateWind" in this.disguiseRenderable) {
+                    this.disguiseRenderable.updateWind(time);
+                }
                 this.disguiseRenderable?.setOpacity(this.opacity);
             }
             // Restore vehicle opacity in case it was faded
@@ -172,7 +176,13 @@ export class VehicleDisguisePlugin {
         const disguise = this.disguiseTrait.getDisguise();
         if (!disguise || disguise.rules.type !== ObjectType.Terrain) return;
         const terrainArt = this.art.getObject(disguise.rules.name, ObjectType.Terrain);
-        this.disguiseObj = this.createDisguiseObj(terrainArt);
+        const tree = createTreeDisguise(this.theater, this.camera, disguise.rules.name);
+        if (tree) {
+            this.disguiseRenderable = tree;
+            this.disguiseObj = tree.target;
+        } else {
+            this.disguiseObj = this.createDisguiseObj(terrainArt);
+        }
         this.renderable.get3DObject().add(this.disguiseObj);
     }
 
@@ -234,6 +244,8 @@ export class VehicleDisguisePlugin {
         if (this.disguiseObj) {
             this.renderable.get3DObject().remove(this.disguiseObj);
             this.disguiseObj = undefined;
+            this.disguiseRenderable?.dispose();
+            this.disguiseRenderable = undefined;
         }
     }
 

@@ -1,3 +1,4 @@
+import { registerRotorFx } from "@/engine/ply2d/BattleFx";
 import { Coords } from "@/game/Coords";
 import { WithPosition } from "@/engine/renderable/WithPosition";
 import { DebugUtils } from "@/engine/gfx/DebugUtils";
@@ -36,6 +37,7 @@ interface GameObject {
     pitch: number;
     yaw: number;
     roll: number;
+    isMoving: boolean;
     isDestroyed: boolean;
     deathType: DeathType;
     moveTrait: {
@@ -199,6 +201,7 @@ export class Aircraft {
             this.withPosition.matrixUpdate = true;
             this.withPosition.applyTo(this);
             this.createObjects(obj);
+            registerRotorFx(obj, this.gameObject);
             this.vxlBuilders.forEach((builder) => builder.setExtraLight(this.extraLight));
             if (this.pipOverlay) {
                 this.pipOverlay.create3DObject();

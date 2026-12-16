@@ -6,6 +6,7 @@ interface Resolution {
     height: number;
 }
 export class GraphicsOptions {
+    readonly pixelArt = new BoxedVar(false);
     resolution: BoxedVar<Resolution | undefined>;
     models: BoxedVar<ModelQuality>;
     shadows: BoxedVar<ShadowQuality>;
@@ -15,7 +16,8 @@ export class GraphicsOptions {
         this.shadows = new BoxedVar(ShadowQuality.High);
     }
     unserialize(data: string): this {
-        const [t, i, r] = data.split(",");
+        const [t, i, r, pixelArt] = data.split(",");
+        this.pixelArt.value = pixelArt === "1";
         this.models.value = Number(t) as ModelQuality;
         this.shadows.value = Number(i) as ShadowQuality;
         if (r !== undefined) {
@@ -31,7 +33,7 @@ export class GraphicsOptions {
             this.resolution.value
                 ? [this.resolution.value.width, this.resolution.value.height].join("x")
                 : "",
-        ].join(",");
+        ].join(",") + (this.pixelArt.value ? ",1" : "");
     }
     applyLowPreset(): void {
         this.models.value = ModelQuality.Low;

@@ -2,6 +2,7 @@ import { TileCollection, TileDirection, Tile } from "@/game/map/TileCollection";
 import { SpeedType } from "@/game/type/SpeedType";
 import { Graph, GraphNode } from "@/util/Graph";
 import { PathFinder } from "@/game/map/pathFinder/PathFinder";
+import { buildPlyWater, PLY_FORD_SPEED, type PlyWater } from "./PlyWater";
 import { isNotNullOrUndefined } from "@/util/typeGuard";
 import { RadialTileFinder } from "@/game/map/tileFinder/RadialTileFinder";
 import { rectContainsPoint } from "@/util/geometry";
@@ -100,6 +101,29 @@ function calculateHeuristic(nodeA: GraphNode<NodeData>, nodeB: GraphNode<NodeDat
     return distance;
 }
 export class Terrain {
+    private water?: PlyWater;
+    get plyWater(): PlyWater | undefined {
+        return this.water;
+    }
+    enablePlyWater(): boolean {
+        const water = buildPlyWater<Tile>(this.tiles, tile => this.mapBounds.isWithinBounds(tile),
+            land => this.rules.getLandRules(land).getSpeedModifier(SpeedType.Track) > 0);
+        if (!water.hasFords) return false;
+        this.water = water;
+        // A preview or a previous query may already have cached disconnected banks.
+        const key = this.getGraphKey(SpeedType.Track, false);
+        this.passabilityGraphs.delete(key);
+        this.invalidatedTiles.delete(key);
+        return true;
+    }
+    private fordDistance = (from: GraphNode<NodeData>, to: GraphNode<NodeData>): number => {
+        const distance = calculateDistance(from, to);
+        const { tile, onBridge } = to.data;
+        return !onBridge && this.isFord(tile, tile.landType) ? distance / PLY_FORD_SPEED : distance;
+    };
+    private isFord(tile: Tile, land: LandType): boolean {
+        return (land === LandType.Water || land === LandType.Beach) && this.water?.depth(tile) === 1;
+    }
     private passabilityGraphs = new Map<string, Graph<NodeData>>();
     private invalidatedTiles = new Map<string, Set<Tile>>();
     private tiberiumMayChangePassability = new Set<LandType>();
@@ -143,6 +167,8 @@ export class Terrain {
         }
     };
     private handleMapBoundsResize = () => {
+        // Keep the original shoreline shared with the renderer for this match.
+        // A view expansion must not introduce a rule absent from the replay header.
         this.passabilityGraphs.clear();
     };
     private getGraphKey(speedType: SpeedType, isInfantry: boolean): string {
@@ -215,7 +241,8 @@ export class Terrain {
             bestEffort,
             maxExpandedNodes,
             excludedNodes: excludeTiles,
-            distance: calculateDistance,
+            distance: this.water && speedType === SpeedType.Track && !isInfantry
+                ? this.fordDistance : calculateDistance,
             heuristic: calculateHeuristic
         });
         let path = pathFinder
@@ -454,7 +481,10 @@ export class Terrain {
             landType = getLandType(tile.terrainType);
         }
         const landRules = this.rules.getLandRules(landType);
-        const speedModifier = forceLandSpeed || landRules.getSpeedModifier(speedType);
+        // DriveLocomotor and the passability graph use the same multiplier.
+        // Keep forced exits, deck speeds and all ordinary obstacle checks intact.
+        const ford = this.water && !bridgeLevel && !isInfantry && speedType === SpeedType.Track && this.isFord(tile, landType);
+        const speedModifier = forceLandSpeed || (ford ? PLY_FORD_SPEED : landRules.getSpeedModifier(speedType));
         if (!speedModifier) {
             return 0;
         }

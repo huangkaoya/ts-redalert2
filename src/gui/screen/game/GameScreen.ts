@@ -253,9 +253,7 @@ export class GameScreen extends RootScreen {
         new ActionFactoryReg().register(actionFactory, game, playerName);
         const actionQueue = new ActionQueue();
         const replay = this.replay = new Replay();
-        replay.gameId = gameId;
-        replay.gameTimestamp = Math.floor(timestamp / 1000);
-        replay.gameOpts = gameOpts;
+        replay.startRecording(gameId, timestamp, gameOpts, gameLoadResult.plyWater);
         replay.engineVersion = this.engineVersion;
         replay.modHash = this.engineModHash;
         replay.timestamp = Date.now();

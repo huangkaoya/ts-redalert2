@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { rectContainsPoint } from '../../util/geometry';
 import { Coords } from '../../game/Coords';
 import { IsoCoords } from '../IsoCoords';
+import { plyEnabled } from '../ply2d/config';
 import { isPerformanceFeatureEnabled, measurePerformanceFeature } from '@/performance/PerformanceRuntime';
 interface Point {
     x: number;
@@ -19,6 +20,7 @@ interface CameraPan {
 interface Scene {
     viewport: Viewport;
     cameraPan: CameraPan;
+    cameraZoom?: { getZoom(): number };
 }
 interface MapTile {
     rx: number;
@@ -88,12 +90,22 @@ export class MapTileIntersectHelper {
         const origin = IsoCoords.worldToScreen(0, 0);
         const pan = this.scene.cameraPan.getPan();
         const screenPos = IsoCoords.tile3dToScreen(tile.rx + 0.5, tile.ry + 0.5, tile.z + tileElevation);
+        const zoom = plyEnabled ? this.scene.cameraZoom?.getZoom() ?? 1 : 1;
         return {
-            x: screenPos.x - origin.x - pan.x + viewport.x + viewport.width / 2,
-            y: screenPos.y - origin.y - pan.y + viewport.y + viewport.height / 2
+            x: (screenPos.x - origin.x - pan.x) * zoom + viewport.x + viewport.width / 2,
+            y: (screenPos.y - origin.y - pan.y) * zoom + viewport.y + viewport.height / 2
         };
     }
     intersectTilesByScreenPos(screenPoint: Point, tileElevation: number = 0): MapTile[] {
+        // Both pickers work in unscaled map pixels, including their cliff probes.
+        if (plyEnabled) {
+            const zoom = this.scene.cameraZoom?.getZoom() ?? 1;
+            const { x, y, width, height } = this.scene.viewport;
+            screenPoint = {
+                x: width / 2 + (screenPoint.x - x - width / 2) / zoom,
+                y: height / 2 + (screenPoint.y - y - height / 2) / zoom,
+            };
+        }
         return measurePerformanceFeature('mapTileHitTest', () => isPerformanceFeatureEnabled('mapTileHitTest')
             ? this.intersectTilesByScreenPosOptimized(screenPoint, tileElevation)
             : this.intersectTilesByScreenPosLegacy(screenPoint, tileElevation));

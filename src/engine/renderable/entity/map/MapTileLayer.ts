@@ -1,3 +1,5 @@
+import { PlyTerrain } from "@/engine/ply2d/Terrain";
+import type { PlyWater } from "@/game/map/PlyWater";
 import { Coords } from "@/game/Coords";
 import { TextureUtils } from "@/engine/gfx/TextureUtils";
 import { TmpDrawable } from "@/engine/gfx/drawable/TmpDrawable";
@@ -27,6 +29,8 @@ export class MapTileLayer {
     private target: any;
     private colorMultAttribute: any;
     private anims: any[];
+    private terrain?: PlyTerrain;
+    private readonly water?: PlyWater;
     constructor(mapData: any, theater: any, art: any, imageFinder: any, camera: any, debugFrame: any, gameSpeed: any, worldSound: any, lighting: any, useSpriteBatching: any) {
         this.theater = theater;
         this.art = art;
@@ -41,6 +45,7 @@ export class MapTileLayer {
         this.tileAnimLightMultsByTile = new Map();
         this.disposables = new CompositeDisposable();
         this.allTiles = mapData.tiles.getAll();
+        this.water = mapData.terrain?.plyWater;
     }
     get3DObject(): any {
         return this.target;
@@ -171,6 +176,11 @@ export class MapTileLayer {
         const colorMultAttribute = new (THREE as any).BufferAttribute(colorMultBuffer, 4);
         mergedGeometry.setAttribute("vertexColorMult", colorMultAttribute);
         this.colorMultAttribute = colorMultAttribute;
+        this.terrain = PlyTerrain.create(this.theater, this.camera);
+        if (this.terrain) {
+            this.disposables.add(this.terrain);
+            this.terrain.attach(material, mergedGeometry, tileImageMap, SpriteUtils.VERTICES_PER_SPRITE, this.water);
+        }
         geometries.forEach((geometry) => geometry.dispose());
         const mesh = new (THREE as any).Mesh(mergedGeometry, material);
         mesh.matrixAutoUpdate = false;
@@ -223,6 +233,7 @@ export class MapTileLayer {
         this.anims = animations;
     }
     update(deltaTime: number): void {
+        this.terrain?.update(deltaTime);
         for (const anim of this.anims) {
             anim.update(deltaTime);
         }

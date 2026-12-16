@@ -1,3 +1,4 @@
+import { registerVehicleFx } from "@/engine/ply2d/BattleFx";
 import * as LiangBarsky from "liang-barsky";
 import * as GameVehicle from "@/game/gameobject/Vehicle";
 import * as Coords from "@/game/Coords";
@@ -277,6 +278,7 @@ export class Vehicle {
                 (this.withPosition.matrixUpdate = !0),
                 this.withPosition.applyTo(this),
                 this.createObjects(e),
+                registerVehicleFx(e, this.gameObject, this.bodyVxlBuilder),
                 this.updateBridgeRenderOrder(),
                 this.vxlBuilders.forEach((e) => e.setExtraLight(this.vxlExtraLight)),
                 this.shpRenderable?.setExtraLight(this.shpExtraLight),

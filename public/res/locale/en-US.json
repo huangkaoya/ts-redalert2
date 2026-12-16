@@ -110,6 +110,8 @@
     "ts:resolutionhint": "Maximum resolution is determined by your operating system settings and the size of the browser tab/window. You can use the browser zoom function ([Ctrl] + [+]/[-]) to adjust it.",
     "ts:resolutionfit": "Fit window (%s)",
     "ts:resolutionfullscreen": "Fullscreen (%s)",
+    "ts:pixelart": "HD pixel art",
+    "stt:pixelart": "Tracked vehicles can ford shallows at 45% speed in local skirmishes. In multiplayer this changes graphics only.",
     "ts:gfxmodels": "Models",
     "stt:gfxmodels": "Adjusts the quality of 3D voxel models",
     "ts:gfxshadows": "Dynamic Shadows",

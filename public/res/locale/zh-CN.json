@@ -101,6 +101,8 @@
     "ts:resolutionhint": "最大分辨率取决于操作系统设置和浏览器选项卡/窗口的大小。您可以使用浏览器的缩放功能（[Ctrl] + [+]/[-]）进行调整。",
     "ts:resolutionfit": "适应窗口（%s）",
     "ts:resolutionfullscreen": "全屏（%s）",
+    "ts:pixelart": "高清像素风",
+    "stt:pixelart": "启用像素风画面。单机遭遇战中履带车辆可用 45% 速度涉过浅滩。联机仅改变画面。",
     "ts:gfxmodels": "模型",
     "stt:gfxmodels": "调整 3D 体素模型的质量",
     "ts:gfxshadows": "动态阴影",

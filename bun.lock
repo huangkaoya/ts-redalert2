@@ -19,6 +19,7 @@
         "jsqr": "^1.4.0",
         "liang-barsky": "^1.0.12",
         "mersenne-twister": "^1.1.0",
+        "ply2d": "0.1.1",
         "qrcode": "^1.5.4",
         "react": "19.2.4",
         "react-dom": "19.2.4",
@@ -227,6 +228,8 @@
     "playwright": ["playwright@1.58.2", "https://registry.npmmirror.com/playwright/-/playwright-1.58.2.tgz", { "dependencies": { "playwright-core": "1.58.2" }, "optionalDependencies": { "fsevents": "2.3.2" }, "bin": "cli.js" }, "sha512-vA30H8Nvkq/cPBnNw4Q8TWz1EJyqgpuinBcHET0YVJVFldr8JDNiU9LaWAE1KqSkRYazuaBhTpB5ZzShOezQ6A=="],
 
     "playwright-core": ["playwright-core@1.58.2", "https://registry.npmmirror.com/playwright-core/-/playwright-core-1.58.2.tgz", { "bin": "cli.js" }, "sha512-yZkEtftgwS8CsfYo7nm0KE8jsvm6i/PTgVtB8DL726wNf6H2IMsDuxCpJj59KDaxCtSnrWan2AeDqM7JBaultg=="],
+
+    "ply2d": ["ply2d@0.1.1", "", { "peerDependencies": { "react": ">=18 <20" }, "optionalPeers": ["react"], "bin": { "ply2d": "dist/cli.js" } }, "sha512-l1GuNyV0U4Ga7COSbsxUA/xeJv9QS7Y44ilOc4PD8KPyMWjvJ0y+/Q22qAQVWriPlKqwewu41gbvJQ9XIF3ESA=="],
 
     "pngjs": ["pngjs@5.0.0", "", {}, "sha512-40QW5YalBNfQo5yRYmiw7Yz6TKKVr3h6970B2YE+3fQpsWcrbj1PzJgxeJ19DRQjhMbKPIuMY8rFaXc8moolVw=="],
 

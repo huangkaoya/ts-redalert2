@@ -1,19 +1,40 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <title>网页红井-联机对战平台</title>
-    <meta name="keywords"
-        content="红色警戒下载, 如何玩红警, webra2, 苹果如何玩红警, 平板上如何玩红警, 手机上如何玩红警, win7如何玩红警, win10如何玩红警, win11如何玩红警, 红警, 红警2, 红色警戒2, 网页红警, 云红警, 在线游戏, 游戏平台，对战平台，战网, 红色警戒3, 红警3, RA2, RA2WEB" />
-    <meta name="description" content="在网页上就能玩经典的红色井界游戏，无需下载安装，随时随地在手机、电脑、平板甚至手表上畅玩。提供多种游戏模式和地图，与全球玩家实时对战。" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <title>ts-redalert2 · 红色警戒 2 网页版 | Red Alert 2 TypeScript RTS Engine</title>
+    <meta name="description" content="ts-redalert2 是基于 TypeScript、Three.js 和 WebGL 2 的开源网页红警引擎，支持红色警戒 2 遭遇战、录像回放和弹幕互动，尤里的复仇适配中。请自行导入游戏资源。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ts-redalert2" />
+    <meta property="og:title" content="ts-redalert2 · 红色警戒 2 / Red Alert 2" />
+    <meta property="og:description" content="Open-source browser RTS engine built with TypeScript and Three.js. Play Red Alert 2 skirmishes and review replays. Yuri's Revenge support is in development." />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "ts-redalert2",
+        "description": "An open-source TypeScript engine for Command & Conquer: Red Alert 2 in the browser, with Yuri's Revenge support in development.",
+        "codeRepository": "https://github.com/huangkaoya/ts-redalert2",
+        "programmingLanguage": "TypeScript",
+        "runtimePlatform": "Web browser with WebGL 2",
+        "license": "https://github.com/huangkaoya/ts-redalert2/blob/main/LICENSE"
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <link rel="stylesheet" href="/css/main-legacy.css" />
     <link rel="stylesheet" href="/res/fonts/fonts.css" />
   </head>
   <body>
+    <noscript>
+      <h1>ts-redalert2 · 红色警戒 2 网页版</h1>
+      <p>启用 JavaScript 和 WebGL 2 后，按提示导入自己的游戏资源即可开始遭遇战。尤里的复仇适配中。</p>
+      <p lang="en">This Red Alert 2 engine requires JavaScript and WebGL 2.
+        <a href="https://github.com/huangkaoya/ts-redalert2">Source code and setup guide</a>
+      </p>
+    </noscript>
     <div id="root"></div>
     <div id="ra2web-root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
-</html> 
+</html>

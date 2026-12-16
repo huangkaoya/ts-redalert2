@@ -1,4 +1,82 @@
-# RA2WEB React
+# ts-redalert2 · 红色警戒 2 与尤里的复仇网页版引擎
+
+[English](README.en.md) · [快速开始](#快速开始) · [尤里的复仇支持进度](#尤里的复仇支持进度) · [Three.js 特效开发](guides/effects.md) · [万级对象性能测试](guides/performance.md)
+
+**ts-redalert2 是用 TypeScript 和 Three.js 开发的开源网页版即时战略（RTS）引擎。** 它在浏览器里重现《命令与征服：红色警戒2》（红警2 / RA2）的玩法，支持遭遇战、录像回放和弹幕互动对战，正在扩展《尤里的复仇》（YR）的兼容性。游玩时请自行导入正版游戏资源。
+
+**ts-redalert2 is an open-source browser RTS engine for Command & Conquer: Red Alert 2.** This TypeScript reimplementation uses Three.js and WebGL 2 for rendering, React for the interface and Vite for development. Yuri's Revenge support is in progress. [English setup and compatibility guide →](README.en.md)
+
+![ts-redalert2 网页红警运行演示 · Red Alert 2 browser gameplay](https://github.com/user-attachments/assets/d83f6001-d426-4d49-98a6-8282addc898d)
+
+## 为什么用它开发网页红警
+
+| 想做的事 | 开发方式 |
+| --- | --- |
+| 快速改界面，减少编译等待和磁盘写入 | 启动一次 Vite，按需转换模块。修改 React 面板或样式时可热更新，不用每次都把整个游戏重新打包到 `dist/`。[一次特效修改实测](guides/effects.md)没有重写发布目录里的任何文件。 |
+| 用 Three.js 做特效 | 从[受损冒烟](src/engine/renderable/fx/DamageSmokeFx.ts)、[火花粒子](src/engine/renderable/fx/SparkFx.ts)或[运动拖尾](src/engine/renderable/fx/LineTrailFx.ts)入手。可以单独改透明度、颜色和持续时间。 |
+| 绘制大地图与密集单位 | [地形层](src/engine/renderable/entity/map/MapTileLayer.ts)把地块合进纹理图集并合并几何体。[网格批处理](src/engine/gfx/batch/MeshBatchManager.ts)把相同模型分组，跳过视野外且无需投射阴影的实例。 |
+| 调试规则和回放 | [模拟逻辑](src/game/)、[录像数据](src/network/gamestate/Replay.ts)和[画面表现](src/engine/renderable/)各有入口。可以先跑模拟测试，再到浏览器检查效果。 |
+
+### 万级单位和大地图能跑多快？
+
+维护团队反馈，在万级单位和大地图场景中，操作依然流畅。为了让大家能在自己的设备上验证渲染开销，仓库提供了一个无需游戏资源的测试页。
+
+在 Apple M5 Max、Chrome 159、1280 × 720 的三轮测试中，**12,288 个旋转方块全部入镜时，每帧只需 12 次绘制调用**。三轮平均帧率均约 120 FPS。放大四倍并横移视野时，每帧提交 1,548 至 1,584 个实例，绘制调用降至 2 次。
+
+这是可以在浏览器复现的渲染测试。真实遭遇战还要计算单位寻路、AI、碰撞并绘制地形和特效。评估一万个单位在大地图上的流畅度时，需要同时测帧间隔与模拟速度。[查看逐轮数据、适用范围和实战测试方法](guides/performance.md)。
+
+## 快速开始
+
+准备 Git、[Bun](https://bun.sh/) 1.3+ 和 [Node.js](https://nodejs.org/) 22.12+，推荐使用支持 WebGL 2、Web Audio 和文件系统访问的桌面版 Chrome 或 Edge。
+
+```bash
+git clone https://github.com/huangkaoya/ts-redalert2.git
+cd ts-redalert2
+bun install --frozen-lockfile
+bun run dev --host 127.0.0.1
+```
+
+1. 打开终端显示的本地 HTTPS 地址，默认端口为 `4000`。
+2. 按资源导入提示选择自己的《红色警戒 2》游戏文件夹。[导入器](src/engine/gameRes/GameResImporter.ts)会查找 `ra2.mix`、`language.mix` 和 `multi.mix`，音乐文件 `theme.mix` 可选。
+3. 进入遭遇战，选择地图、阵营和电脑对手。只想试试渲染时，在同一开发服务器打开 `/src/test/rendering/scale.html`，无需导入游戏资源。
+
+### 尤里的复仇支持进度
+
+公开主分支默认运行 **Red Alert 2**。[引擎配置](src/engine/Engine.ts)已区分尤复的地形和 `md` 文件名，[虚拟文件系统](src/data/vfs/VirtualFileSystem.ts)也有 `ra2md.mix`、`langmd.mix` 等读取逻辑。目前这部分仍在开发，尚未验证完整的尤复战役、阵营或第三方 MOD 兼容性。
+
+## 开发与测试
+
+日常改动用 `bun run dev` 就能预览。Vite 会更新受影响的模块，部分引擎改动会触发整页刷新。安装依赖、缓存和发布构建仍会写入磁盘。只想对比特效，可以照着[三步修改烟雾透明度](guides/effects.md)操作。
+
+| 命令 | 用途 |
+| --- | --- |
+| `bun run test:sim` | 检查模拟规则和指令处理 |
+| `bun run test:rendering` | 检查实例变换、视锥裁剪和阴影 |
+| `bun run typecheck:entry` | 检查应用入口的 TypeScript 类型 |
+| `bun run build` | 生成可发布的 `dist/` |
+| `bun run preview` | 本地预览已构建的文件。先停止占用同一端口的开发服务器。 |
+
+开发模式下，[测试入口](src/gui/screen/mainMenu/main/TestEntryScreen.ts)提供 VXL、SHP、音频、建筑、载具、步兵、飞行器、移动和场景测试。提交前请运行类型检查、构建，以及改动对应的回归测试。
+
+### 从哪里读源码？
+
+| 主题 | 入口 |
+| --- | --- |
+| 红警 2 资源格式 | [MIX](src/data/MixFile.ts) · [SHP 精灵](src/data/ShpFile.ts) · [VXL 体素](src/data/VxlFile.ts) · [HVA 动画](src/data/HvaFile.ts) · [TMP 地形](src/data/TmpFile.ts) · [地图](src/data/MapFile.ts) |
+| 游戏逻辑 | [单位与建筑](src/game/gameobject/) · [INI 规则](src/game/rules/) · [地图触发器](src/game/trigger/) · [AI](src/game/ai/) |
+| Three.js / WebGL | [世界场景](src/engine/renderable/WorldScene.ts) · [材质](src/engine/gfx/material/) · [批处理](src/engine/gfx/batch/) · [粒子与特效](src/engine/renderable/fx/) |
+| React 与互动 | [主菜单](src/gui/screen/mainMenu/) · [游戏 HUD](src/gui/screen/game/) · [录像](src/gui/screen/replay/) · [弹幕互动测试](src/tools/LiveInteractionTester.ts) |
+
+## 游戏画面
+
+
+![ts-redalert2 游戏截图 1 · Red Alert 2 in the browser](https://github.com/user-attachments/assets/f146dc1c-ca15-456a-a8f0-4b43f2d431e8)
+
+![ts-redalert2 游戏截图 2 · Red Alert 2 in the browser](https://github.com/user-attachments/assets/a23760df-e679-4b32-a9a2-ca51c214c420)
+
+![ts-redalert2 游戏截图 3 · Red Alert 2 in the browser](https://github.com/user-attachments/assets/4781f451-7a51-45e2-919b-cbcb8bbd727a)
+
+## 项目来源与声明
 
 免责声明：这是基于《红色井界》RA2WEB www.ra2web.com 的分析而开发，并意图基于最新的react和three版本进行重构。但请注意，本项目与运行在 www.ra2web.com 站点上的版本无关。
 
@@ -8,11 +86,7 @@
 
 本项目的 VXL 渲染借鉴了 OpenRA。MIX 加解密使用了 XCC 的 `mix_decode.cpp`（Olaf van der Spek，GPL-3.0 或更高版本）。按这些许可证的要求，本项目必须采用 GPL-3.0 或更严格的许可证，因此本项目使用 GPL-3.0。
 
-红色警戒2网页版，一款经典的即时战略类游戏的完整TypeScript重构版本，使用React + TypeScript + Vite + Three.js构建。
-
-![动画](https://github.com/user-attachments/assets/d83f6001-d426-4d49-98a6-8282addc898d)
-
-Disclaimer
+### Disclaimer
 
 This project is developed based on analysis of RA2WEB([www.ra2web.com](https://www.ra2web.com)), with the intention of refactoring it using the latest versions of React and Three.js. Please note that this project is independent of the build hosted at [www.ra2web.com](https://www.ra2web.com).
 
@@ -21,204 +95,6 @@ This project is not aimed at aligning with another closed-source project, nor wi
 In principle, this project does not involve reverse engineering, decompilation, or code plagiarism of the official distributed release of *Command & Conquer: Red Alert 2*. We firmly reject merging code generated by claiming AI tools were used to reverse-engineer or transcribe decompiled assets from *Red Alert 2*. The terms "Red Alert", "Command & Conquer" are only used in descriptive text for introductory purposes. If you are a rights holder for "Red Alert" or "Command & Conquer" and object to such usage, you may contact us at any time to request removal.
 
 VXL rendering in this project draws inspiration from OpenRA. MIX encryption and decryption is implemented based on `mix_decode.cpp` from XCC (Olaf van der Spek, GPL-3.0 or later). Pursuant to the requirements of these licenses, this project must be licensed under GPL-3.0 or a stricter license; accordingly, this project is released under GPL-3.0.
-
-![image](https://github.com/user-attachments/assets/f146dc1c-ca15-456a-a8f0-4b43f2d431e8)
-
-![image](https://github.com/user-attachments/assets/a23760df-e679-4b32-a9a2-ca51c214c420)
-
-![image](https://github.com/user-attachments/assets/4781f451-7a51-45e2-919b-cbcb8bbd727a)
-
-## 项目简介
-
-本项目是使用Typescript编写，目标是完全对标并超越“红色警戒2/尤里的复仇”的游戏逻辑，本地自行导入红色警戒2美术素材后，就可以获得类似红警2的游玩体验。当前项目还在开发中，并且已经支持完整遭遇战游玩、录像、弹幕红警对战等能力。
-
-This project is written in TypeScript. Its goal is to fully match and surpass the game logic of *Command & Conquer: Red Alert 2 / Yuri's Revenge*. After you import Red Alert 2 art assets locally by yourself, you can get a gameplay experience similar to Red Alert 2. The project is still under active development, and it already supports full skirmish gameplay, replay files, and bullet-screen-style Red Alert multiplayer battles.
-
-## 当前技术状态
-
-### 运行时和构建
-
-- 包管理与本地运行时：`Bun 1.3.10`
-- 开发服务器：`Vite 8.0.1`
-- UI：`React 19.2.4` + `react-dom 19.2.4`
-- 类型系统：`TypeScript 5.9.3`
-- 渲染：`three 0.183.2`
-- 自动化：`Playwright 1.58.2`
-- 默认开发和预览端口：`127.0.0.1:4000`
-
-## 快速开始
-
-### 环境要求
-
-- `Bun 1.3+`
-- 现代浏览器，推荐 Chrome / Edge
-- 浏览器需要支持：
-  - `WebGL`
-  - `Web Audio API`
-  - `File System Access API`
-
-### 安装与启动
-
-```bash
-cd redalert2
-bun install
-bun run dev
-```
-
-默认访问地址：
-
-```text
-http://127.0.0.1:4000
-```
-
-生产构建与预览：
-
-```bash
-bun run build
-bun run preview
-```
-
-类型检查：
-
-```bash
-bun run typecheck:entry
-```
-
-## 自动化回归
-
-仓库当前已经不再只依赖手点验证。`scripts/` 下维护了一组可直接执行的回归脚本，主要覆盖大厅、进图、机制和 tester 入口。
-
-常用命令包括：
-
-```bash
-bun run debug:game-res-init
-bun run debug:viewport
-bun run debug:options
-bun run debug:storage-explorer
-bun run debug:skirmish
-bun run debug:skirmish-lobby-data
-bun run debug:victory-exit
-bun run debug:superweapon
-bun run debug:nuke
-bun run debug:radiation
-bun run debug:minimap-shroud
-bun run debug:anti-air-hit
-bun run debug:terror-drone
-bun run debug:chrono-legionnaire
-bun run debug:test-entries
-bun run debug:tester-panels
-```
-
-这些脚本的产物默认会写入 `.artifacts/`，便于回看截图和 JSON 结果。
-
-## 测试入口
-
-主菜单中的测试入口目前分为三类：
-
-1. 素材测试
-   - `VXL测试`
-   - `SHP测试`
-   - `音频测试`
-2. 机制测试
-   - `建筑测试`
-   - `载具测试`
-   - `步兵测试`
-   - `飞行器测试`
-3. 场景测试
-   - `大厅测试`
-   - `世界测试`
-   - `移动测试`
-
-这些 tester 页面不是孤立 Demo，而是当前仓库里很重要的调试和回归入口。页面左侧面板状态会同步到调试状态对象，自动化脚本也会直接使用这些入口验证渲染和交互结果。
-
-## 技术架构
-
-### 核心技术栈
-
-- `React 19.2.4`
-- `TypeScript 5.9.3`
-- `Vite 8.0.1`
-- `three 0.183.2`
-- `Bun 1.3.10`
-- `Playwright 1.58.2`
-- `7z-wasm`
-- `file-system-access`
-- `@ffmpeg/ffmpeg`
-- `@ra2web/pcxfile`
-- `@ra2web/wavefile`
-
-### 目录说明
-
-```text
-redalert2/
-├── public/          静态资源、配置、locale、遗留样式
-├── scripts/         Playwright 自动化回归脚本
-├── src/
-│   ├── data/        原版资源格式、编码、地图、VFS
-│   ├── engine/      渲染、音频、资源加载、底层引擎能力
-│   ├── game/        游戏逻辑、对象系统、触发器、规则、超武
-│   ├── gui/         主菜单、HUD、选项、游戏内 UI
-│   ├── network/     网络和联机相关基础设施
-│   ├── tools/       独立 tester 页面
-│   └── util/        通用工具
-├── docs/            对齐记录与工程说明
-└── vite.config.ts   开发和构建配置
-```
-
-### 主要模块
-
-`src/engine/`
-
-- `gfx/`：three 渲染层、材质、批处理、viewport、lighting
-- `renderable/`：游戏对象到可视对象的桥接层
-- `sound/`：音频混音、音乐、音效播放
-- `gameRes/`：资源导入、CDN 加载、缓存与目录处理
-
-`src/game/`
-
-- `gameobject/`：单位、建筑、抛射体、trait、locomotor
-- `rules/`：INI 规则读取与对象规则构建
-- `trigger/`：地图触发器、条件、执行器
-- `superweapon/`：核弹、闪电风暴、超时空等超武逻辑
-
-`src/gui/`
-
-- `screen/mainMenu/`：主菜单、地图选择、大厅、选项
-- `screen/game/`：游戏内 HUD、世界交互、菜单
-- `component/`：React 组件
-- `jsx/`：自定义 UI 渲染桥接
-
-`src/tools/`
-
-- 提供素材、机制、场景三类 tester 页面
-- 当前是调试结果可视化和自动化断言的重要入口
-
-## 开发命令
-
-```bash
-bun run dev
-bun run build
-bun run preview
-bun run typecheck:entry
-```
-
-## 文档与调试约定
-
-- 开发端口固定为 `4000`
-- 主要技术对齐记录维护在 `docs/build-alignment-log.md`
-- 自动化产物默认输出到 `.artifacts/`
-- 构建通过并不等于所有行为已完全对齐，功能层面仍应优先参考专项脚本和实际流程验证
-
-## 贡献建议
-
-提交改动前，至少建议执行：
-
-```bash
-bun run typecheck:entry
-bun run build
-```
-
-如果改动涉及大厅、资源加载、进图、HUD、机制或 tester，请补跑相应的 `debug:*` 脚本。
 
 ## 许可证
 

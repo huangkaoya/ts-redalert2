@@ -1,0 +1,17 @@
+# ts-redalert2
+
+> An open-source TypeScript RTS engine for Command & Conquer: Red Alert 2 (红色警戒 2 / 红警2 / RA2) in the browser. Built with Three.js, WebGL 2, React and Vite. The default game is Red Alert 2. Yuri's Revenge (尤里的复仇 / YR) support is in development.
+
+## Start here
+
+- [中文介绍与快速开始](https://github.com/huangkaoya/ts-redalert2/blob/main/README.md): 遭遇战、录像回放、弹幕互动与本地资源导入。
+- [English setup](https://github.com/huangkaoya/ts-redalert2/blob/main/README.en.md): Required game files, browser support and compatibility limits.
+- [Project license](https://github.com/huangkaoya/ts-redalert2/blob/main/LICENSE): Engine license. Players supply their own game data.
+
+## Development and evidence
+
+- [Three.js effects](https://github.com/huangkaoya/ts-redalert2/blob/main/guides/effects.md): Edit particle effects and inspect the development workflow.
+- [Performance measurements](https://github.com/huangkaoya/ts-redalert2/blob/main/guides/performance.md): Synthetic WebGL benchmark with 12,288 meshes, measurements and a separate full-match protocol.
+- [Simulation](https://github.com/huangkaoya/ts-redalert2/tree/main/src/game): Game rules, objects, AI and triggers.
+- [Renderer](https://github.com/huangkaoya/ts-redalert2/tree/main/src/engine/gfx): Instancing, materials, culling and lighting.
+- [Game data](https://github.com/huangkaoya/ts-redalert2/tree/main/src/data): MIX, SHP, VXL, HVA, TMP and map readers.

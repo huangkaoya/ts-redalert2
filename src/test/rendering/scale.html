@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ts-redalert2 · Three.js instancing benchmark</title>
+  <style>
+    body { margin: 2rem auto; max-width: 960px; padding: 0 1rem; background: #0e1726; color: #e2edf5; font: 16px/1.5 system-ui; }
+    canvas { width: 100%; height: auto; }
+    pre { white-space: pre-wrap; color: #7fe1ce; }
+  </style>
+</head>
+<body>
+  <h1>ts-redalert2 · 12,288 synthetic meshes</h1>
+  <p>Keep this tab visible. This measures browser frame intervals with the engine’s mesh batcher. It excludes game simulation, map tiles, shadows and unit art.</p>
+  <pre id="result">Loading…</pre>
+  <canvas></canvas>
+  <script type="module" src="./scale.ts"></script>
+</body>
+</html>
